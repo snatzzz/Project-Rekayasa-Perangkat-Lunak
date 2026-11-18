@@ -23,3 +23,4 @@ test('rejects complaint longer than 500 characters', () => {
   })
   assert.equal(result.success, false)
 })
+
