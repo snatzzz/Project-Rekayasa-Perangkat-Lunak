@@ -7,7 +7,7 @@ import { calculateHealthScore } from '../services/healthScore.service.js'
 export async function getDashboardData(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const motorcycleId = parseInt(req.params.id as string, 10)
-    if (isNaN(motorcycleId) || motorcycleId <= 0) {
+    if (isNaN(motorcycleId)) {
       sendError(res, 'ID motor tidak valid', null, 400)
       return
     }
@@ -16,15 +16,15 @@ export async function getDashboardData(req: Request, res: Response, next: NextFu
       where: { id: motorcycleId },
       include: {
         mileageRecords: {
-          orderBy: [{ recordedAt: 'desc' }, { id: 'desc' }],
+          orderBy: { recordedAt: 'desc' },
           take: 5,
         },
         serviceHistories: {
-          orderBy: [{ serviceDate: 'desc' }, { id: 'desc' }],
+          orderBy: { serviceDate: 'desc' },
           take: 5,
         },
         maintenanceSchedules: {
-          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          orderBy: { createdAt: 'asc' },
         },
       },
     })
@@ -45,11 +45,9 @@ export async function getDashboardData(req: Request, res: Response, next: NextFu
     // Filter closest maintenance (due soon or upcoming, sorted by remainingKm)
     const upcomingOrDue = calculatedSchedules
       .filter((s) => s.status !== 'OVERDUE')
-      .sort((a, b) => a.remainingKm - b.remainingKm || a.remainingDays - b.remainingDays)
+      .sort((a, b) => a.remainingKm - b.remainingKm)
 
-    const overdueItems = calculatedSchedules
-      .filter((s) => s.status === 'OVERDUE')
-      .sort((a, b) => a.remainingKm - b.remainingKm || a.remainingDays - b.remainingDays)
+    const overdueItems = calculatedSchedules.filter((s) => s.status === 'OVERDUE')
 
     sendSuccess(res, 'Data dashboard berhasil diambil', {
       motorcycle: {
@@ -67,7 +65,6 @@ export async function getDashboardData(req: Request, res: Response, next: NextFu
         dueSoonCount: healthScore.details.dueSoonCount,
         overdueCount: healthScore.details.overdueCount,
         dueCount: healthScore.details.dueCount,
-        upcomingCount: healthScore.details.upcomingCount,
         totalServices: motorcycle.serviceHistories.length,
       },
       closestMaintenance: upcomingOrDue.slice(0, 3),

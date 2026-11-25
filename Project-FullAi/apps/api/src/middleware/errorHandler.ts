@@ -31,7 +31,7 @@ export function errorHandler(
 
   // Safely report error details to diagnose serverless deployment issues without leaking credentials
   const isDev = process.env.NODE_ENV !== 'production'
-  let message: string;
+  let message: string = '';
 let errorDetails: string[] | null = null;
 if (isDev) {
   if (err instanceof Error) {
