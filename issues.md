@@ -69,7 +69,7 @@ Saat endpoint `https://smart-motorcycle-api.vercel.app/api/motorcycles` diakses 
 {
   "success": false,
   "message": "Gagal inisialisasi koneksi database: NO_CODE",
-  "error": ["Authentication failed against database server at `gateway01.ap-southeast-1.prod.aws.tidbcloud.com`, the provided database credentials for `4FqctXz2nwvqKbe.root` are not valid."]
+  "error": ["Authentication failed against database server at `<TIDB_HOST>`, the provided database credentials for `<DB_USER>` are not valid."]
 }
 ```
 
