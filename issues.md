@@ -30,7 +30,7 @@ Audit ini bertujuan untuk mengidentifikasi seluruh masalah dan bug setelah aplik
 
 | Bug ID | Judul | Kategori | Severity | GitHub Issue Ref | Status |
 |---|---|---|---|---|---|
-| **BUG-001** | Kegagalan Autentikasi Kredensial TiDB Cloud Serverless di Environment Vercel | Database / Deployment | Critical | Issue #1 | In Progress (Requires Vercel Secret Rotation) |
+| **BUG-001** | Kegagalan Autentikasi Kredensial TiDB Cloud Serverless di Environment Vercel | Database / Deployment | Critical | Issue #1 | RESOLVED (rotasi password + update `DATABASE_URL`; production `GET /api/motorcycles` HTTP 200) |
 | **BUG-002** | Odometer Bertentangan: Service Mileage Lebih Rendah dari Current Mileage Diterima | Business Logic / API | High | Issue #2 | RESOLVED |
 | **BUG-003** | Inkonsistensi Odometer: Update Service Mileage Tidak Menyinkronkan Current Mileage Motor | Business Logic | Medium | Issue #3 | RESOLVED |
 | **BUG-004** | Validasi Odometer Terbalik: Jadwal Servis Terakhir Melebihi Kilometer Motor Saat Ini | Validation / API | High | Issue #4 | RESOLVED |
@@ -51,17 +51,21 @@ Audit ini bertujuan untuk mengidentifikasi seluruh masalah dan bug setelah aplik
 | **BUG-019** | `z.coerce` Mengubah Input Kosong/`null`/Boolean Menjadi 0 atau Tanggal 1970 | Validation | Medium | Wave 2 QA | RESOLVED |
 | **BUG-020** | Kartu Overdue Dashboard Menampilkan "Terlewat X KM" Padahal Masih Tersisa | UI / Display | Medium | Wave 2 QA | RESOLVED |
 | **BUG-021** | Tanggal Form Memakai Tanggal UTC: Default "Kemarin" dan Riwayat Kilometer "+-500 KM" | UI / Date Handling | Medium | Wave 2 QA | RESOLVED |
+| **BUG-022** | Respons Error Production Membocorkan Host dan Username Database pada Error Inisialisasi Prisma | Security / Error Handling | High | - | RESOLVED |
+| **BUG-023** | Test `updateService` (Mileage) Lulus Walau Handler Error karena Lookup Jadwal Tidak Di-stub | Test Quality | Low | - | RESOLVED |
 
 ---
 
 ## 5. Detail Setiap Bug
+
+> **Catatan riwayat (BUG-001 s.d. BUG-011)**: Perbaikan BUG-001 s.d. BUG-011 yang tercatat di commit `e46245e` sempat dibatalkan oleh commit `046a257` ("fix: initialize errorHandler message variable"), yang ternyata juga menghapus validasi di 9 file API dan mengosongkan `issues.md` serta `recommendation.schema.test.ts`. Perbaikan tersebut dipulihkan di commit `de6511b` (diambil dari `186e68e`, dengan inisialisasi `errorHandler` yang benar tetap dipertahankan). Pesan commit `046a257` dan `186e68e` tidak sesuai isi perubahannya; riwayat lama tidak ditulis ulang, dan ketidaksesuaiannya didokumentasikan di `P11_REPORT.md`.
 
 ### BUG-001 — Kegagalan Autentikasi Kredensial TiDB Cloud Serverless di Environment Vercel
 - **GitHub Issue**: Issue #1
 - **Category**: Database / Deployment
 - **Severity**: Critical
 - **Environment**: Production
-- **Status**: OPEN (Menunggu rotasi/pembaruan nilai `DATABASE_URL` di Vercel Dashboard oleh Pengguna)
+- **Status**: RESOLVED (kredensial database dirotasi oleh pemilik proyek dan `DATABASE_URL` di Vercel diperbarui; `GET /api/motorcycles` di production kini mengembalikan HTTP 200)
 
 **Deskripsi Masalah**:
 Saat endpoint `https://smart-motorcycle-api.vercel.app/api/motorcycles` diakses secara publik, backend mengembalikan status HTTP 500 dengan pesan error:
@@ -651,6 +655,58 @@ Seluruh endpoint memakai format `{ success, message, data|error }`, tetapi route
 
 ---
 
+### BUG-022 — Respons Error Production Membocorkan Host dan Username Database pada Error Inisialisasi Prisma
+- **GitHub Issue**: - (tidak ada issue GitHub)
+- **Category**: Security / Error Handling
+- **Severity**: High
+- **Environment**: Production
+- **Status**: RESOLVED
+
+**Deskripsi Masalah**: Pada `NODE_ENV=production`, error `PrismaClientInitializationError` mengirim `err.message` ke klien. Pesan tersebut memuat host dan username database (pesan autentikasi TiDB).
+
+**Expected Result**: Respons production tidak memuat host, username, atau detail koneksi database.
+
+**Actual Result**: Detail pesan inisialisasi Prisma ikut tampil di field `error` respons production.
+
+**Root Cause**: Cabang `PrismaClientInitializationError` dan `PrismaClientRustPanicError` di `errorHandler` mengisi `errorDetails` tanpa memeriksa `isDev`.
+
+**Solusi yang Diterapkan**: `errorDetails` hanya diisi di luar production (`isDev`); di production bernilai `null`. Pesan `message` tetap berisi kode error (mis. `NO_CODE`) tanpa detail koneksi.
+
+**File yang Diubah**:
+- `Project-FullAi/apps/api/src/middleware/errorHandler.ts`
+- `Project-FullAi/apps/api/src/middleware/errorHandler.test.ts`
+
+**Regression Test**: `middleware/errorHandler.test.ts` (diperbarui untuk memeriksa respons production dan development).
+
+**Commit Hash**: `47c5c54`
+
+---
+
+### BUG-023 — Test `updateService` (Mileage) Lulus Walau Handler Error karena Lookup Jadwal Tidak Di-stub
+- **GitHub Issue**: - (tidak ada issue GitHub)
+- **Category**: Test Quality
+- **Severity**: Low
+- **Environment**: Local & CI
+- **Status**: RESOLVED
+
+**Deskripsi Masalah**: Test mileage pada `updateService` dinyatakan lulus, padahal handler melempar error karena pemanggilan `maintenanceSchedule.findMany` tidak di-stub pada mock Prisma. Test tidak memverifikasi status respons sehingga kegagalan tersembunyi.
+
+**Root Cause**: Mock Prisma tidak lengkap untuk jalur `updateService`, dan assertion tidak memastikan respons sukses.
+
+**Solusi yang Diterapkan**: Lookup `maintenanceSchedule` di-stub pada test, dan test mengassert respons sukses secara eksplisit.
+
+**File yang Diubah**: `Project-FullAi/apps/api/src/controllers/service.controller.test.ts`
+
+**Regression Test**: `controllers/service.controller.test.ts` → test mileage `updateService`.
+
+**Commit Hash**: `c552e6f`
+
+---
+
+> **Catatan keamanan (3e11beb)**: Versi sebelumnya dari dokumen ini memuat host dan username database TiDB pada contoh pesan error BUG-001. Nilai tersebut sudah disunting pada commit `3e11beb`. Password tidak pernah tercantum di dokumen ini. Kredensial database telah dirotasi oleh pemilik proyek, `DATABASE_URL` di Vercel diperbarui, dan lingkungan Production serta Preview kini memakai database terpisah. Dokumen ini tidak memuat nilai rahasia apa pun.
+
+---
+
 ## 6. Riwayat Perbaikan
 1. Mengidentifikasi kelemahan logika bisnis dan celah validasi pada seluruh router API.
 2. Memperbaiki logika kontroler `motorcycle`, `mileage`, `service`, `maintenance`, `dashboard`, `healthScore`, dan `recommendation`.
@@ -687,7 +743,7 @@ Seluruh endpoint memakai format `{ success, message, data|error }`, tetapi route
 
 | Issue Ref | Judul | Status GitHub | Catatan Resolusi |
 |---|---|---|---|
-| Issue #1 | [BUG-001] TiDB Cloud Authentication Handshake Failed | OPEN | Membutuhkan rotasi kredensial `DATABASE_URL` di Vercel Dashboard |
+| Issue #1 | [BUG-001] TiDB Cloud Authentication Handshake Failed | OPEN (belum diverifikasi penutupannya) | Kredensial sudah dirotasi dan `DATABASE_URL` di Vercel diperbarui; production `GET /api/motorcycles` HTTP 200 |
 | Issue #2 | [BUG-002] Odometer Regression in Service Mileage | CLOSED | Validasi `mileage < currentMileage` diimplementasikan |
 | Issue #3 | [BUG-003] Service Mileage Update Desynchronization | CLOSED | Sinkronisasi `motorcycle.currentMileage` diimplementasikan |
 | Issue #4 | [BUG-004] Maintenance Last Service Mileage Exceeds Current Odometer | CLOSED | Validasi batas atas odometer diimplementasikan |
@@ -705,13 +761,30 @@ Seluruh endpoint memakai format `{ success, message, data|error }`, tetapi route
 - **Production Frontend**: [https://smart-motorcycle-web.vercel.app/](https://smart-motorcycle-web.vercel.app/) (Aktif & responsif)
 - **Production Backend**: [https://smart-motorcycle-api.vercel.app/](https://smart-motorcycle-api.vercel.app/)
   - Endpoint Root `/`: **HTTP 200 OK** (`{"message":"Smart Motorcycle API is running"}`)
-  - Endpoint `/api/motorcycles`: Terkendala kredensial database TiDB (BUG-001).
+  - Endpoint `/api/motorcycles`: **HTTP 200** setelah rotasi kredensial dan pembaruan `DATABASE_URL` (BUG-001 RESOLVED).
 
 ---
 
 ## 10. Kesimpulan
 - **Total Masalah/Bug Teridentifikasi**: 11 Bug
 - **Total Bug Diselesaikan di Kode**: 10 Bug (100% bug kode internal terselesaikan dan teruji)
-- **Tindakan Manual Tersisa**: 1 Tindakan (Pembaruan nilai `DATABASE_URL` pada Vercel Dashboard)
+- **Tindakan Manual**: Selesai (rotasi password TiDB dan pembaruan `DATABASE_URL` di Vercel). Tidak ada tindakan manual yang tersisa untuk BUG-001.
 - Seluruh unit test, type-checking, dan build frontend/backend telah diverifikasi dengan bukti aktual.
+- Temuan yang belum diperbaiki dicatat sebagai backlog di bagian 11.
+
+---
+
+## 11. Known Issues / Backlog
+
+Temuan berikut telah teridentifikasi tetapi **belum diperbaiki**. Didokumentasikan agar transparan; tidak termasuk lingkup perbaikan P11.
+
+| ID | Temuan | Catatan |
+|---|---|---|
+| F-2 | CORS mengizinkan origin mana pun dengan `credentials: true` | Disengaja untuk kebutuhan reviewer; tidak ada autentikasi; severity Low |
+| F-3 | Catatan kilometer dengan tanggal mundur dapat bernilai lebih tinggi daripada catatan yang lebih baru | Backlog |
+| F-4 | Mengedit servis yang menaikkan `currentMileage` tidak membuat catatan kilometer; penulisan multi-langkah tidak transaksional | Backlog |
+| F-5 | Tidak ada batas atas untuk km dan interval (overflow INT di atas 2.147.483.647) | Backlog |
+| F-6 | Endpoint rekomendasi memeriksa keberadaan motor sebelum memvalidasi body | Backlog |
+| F-7 | UX: input angka tidak bisa dikosongkan; textarea keluhan belum memiliki `maxLength=500` | Backlog |
+| L10 | Pergeseran tanggal untuk pengguna di zona waktu UTC negatif saat mengedit tanggal servis/maintenance | Backlog |
 
