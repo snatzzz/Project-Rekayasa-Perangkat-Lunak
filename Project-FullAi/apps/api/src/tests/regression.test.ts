@@ -14,6 +14,10 @@ process.env.VERCEL = '1' // keeps server.ts from calling app.listen() on import
 
 const { default: app } = await import('../server.js')
 const { getRecommendations } = await import('../services/recommendation.service.js')
+const { updateService } = await import('../controllers/service.controller.js')
+const { invoke, stubPrisma, restorePrisma, daysAgo, makeMotorcycle, makeSchedule } = await import(
+  '../controllers/testHelpers.js'
+)
 
 let server: Server
 let baseUrl = ''
@@ -98,4 +102,34 @@ test('BUG-015: whole-word matching still accepts affixed and suffixed forms', ()
   assert.equal(getRecommendations('motor overheating').matchedTopic, 'Mesin Cepat Panas / Indikator Overheat Menyala')
   assert.equal(getRecommendations('susah menyalakan mesin').matchedTopic, 'Motor Susah Dinyalakan / Starter Berat')
   assert.equal(getRecommendations('remnya tidak pakem').matchedTopic, 'Rem Kurang Pakem / Berdecit')
+})
+
+// BUG-018: editing a service never re-synced its maintenance schedule. The fix must not let an
+// edit of an *older* service roll the schedule back to stale values.
+test('BUG-018: editing an older service does not roll back a schedule synced from a newer one', async () => {
+  try {
+    const oldService = {
+      id: 1,
+      motorcycleId: 1,
+      serviceType: 'Ganti Oli',
+      serviceDate: daysAgo(200),
+      mileage: 5000,
+      cost: 50000,
+      notes: null,
+      createdAt: daysAgo(200),
+    }
+    stubPrisma('serviceHistory', 'findUnique', async () => ({ ...oldService, motorcycle: makeMotorcycle() }))
+    stubPrisma('serviceHistory', 'update', async () => ({ ...oldService, mileage: 5100 }))
+    stubPrisma('maintenanceSchedule', 'findMany', async () => [
+      makeSchedule({ id: 9, maintenanceType: 'Ganti Oli', lastServiceMileage: 9000 }),
+    ])
+    const updateSchedule = stubPrisma('maintenanceSchedule', 'update', async () => makeSchedule({ id: 9 }))
+
+    const { res } = await invoke(updateService, { params: { id: '1' }, body: { mileage: 5100 } })
+
+    assert.equal(res.statusCode, 200)
+    assert.equal(updateSchedule.mock.callCount(), 0)
+  } finally {
+    restorePrisma()
+  }
 })

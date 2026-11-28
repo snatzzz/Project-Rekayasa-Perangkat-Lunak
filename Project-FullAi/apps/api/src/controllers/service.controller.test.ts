@@ -277,7 +277,6 @@ describe('updateService', () => {
 
   test(
     'resyncs the matching maintenance schedule when service km and date change',
-    { todo: 'BUG: updateService never updates the related maintenance schedule, which keeps the stale values' },
     async () => {
       stubPrisma('serviceHistory', 'findUnique', async () => ({
         ...makeService({ serviceType: 'Ganti Oli' }),

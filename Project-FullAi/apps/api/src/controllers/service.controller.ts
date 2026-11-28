@@ -182,6 +182,36 @@ export async function updateService(req: Request, res: Response, next: NextFunct
       })
     }
 
+    // Keep the matching maintenance schedule in sync, like createService does. Only touch a schedule
+    // that was synced from this service or that this service is now at least as recent as (by km),
+    // so editing an old service never rolls a schedule back.
+    if (validated.mileage !== undefined || validated.serviceDate !== undefined || validated.serviceType !== undefined) {
+      const schedules = await prisma.maintenanceSchedule.findMany({
+        where: { motorcycleId: existing.motorcycleId },
+      })
+      const normalizedServiceType = updated.serviceType.toLowerCase().trim()
+
+      for (const schedule of schedules) {
+        const normalizedScheduleType = schedule.maintenanceType.toLowerCase().trim()
+        const typeMatches =
+          normalizedServiceType.includes(normalizedScheduleType) ||
+          normalizedScheduleType.includes(normalizedServiceType)
+        const isSourceOrNewer =
+          schedule.lastServiceMileage === existing.mileage || updated.mileage >= schedule.lastServiceMileage
+
+        if (typeMatches && isSourceOrNewer) {
+          await prisma.maintenanceSchedule.update({
+            where: { id: schedule.id },
+            data: {
+              lastServiceMileage: updated.mileage,
+              lastServiceDate: updated.serviceDate,
+            },
+          })
+          break // Match first corresponding schedule
+        }
+      }
+    }
+
     sendSuccess(res, 'Riwayat servis berhasil diperbarui', updated)
   } catch (err) {
     next(err)
