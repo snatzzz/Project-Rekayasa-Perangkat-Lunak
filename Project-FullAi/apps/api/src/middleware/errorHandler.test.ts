@@ -113,8 +113,8 @@ test('returns a generic message without details for non-Error throwables in prod
   assert.deepEqual(res.body, { success: false, message: 'Terjadi kesalahan pada layanan', error: null })
 })
 
-test('masks database credentials in Prisma initialization error details', () => {
-  process.env.NODE_ENV = 'production'
+test('masks the database password in Prisma initialization error details outside production', () => {
+  process.env.NODE_ENV = 'development'
   const err = new Prisma.PrismaClientInitializationError(
     "Can't reach database at mysql://dbuser:SuperSecret123@db.example.com:4000/app",
     '5.22.0',
@@ -128,6 +128,24 @@ test('masks database credentials in Prisma initialization error details', () => 
   const serialized = JSON.stringify(res.body)
   assert.ok(!serialized.includes('SuperSecret123'))
   assert.ok(serialized.includes('//dbuser:***@'))
+})
+
+test('hides database host and user from Prisma initialization errors in production', () => {
+  process.env.NODE_ENV = 'production'
+  const err = new Prisma.PrismaClientInitializationError(
+    "Can't reach database at mysql://dbuser:SuperSecret123@db.example.com:4000/app",
+    '5.22.0',
+    'P1001'
+  )
+
+  const res = runHandler(err)
+
+  assert.equal(res.statusCode, 500)
+  assert.equal(res.body?.message, 'Gagal inisialisasi koneksi database: P1001')
+  const serialized = JSON.stringify(res.body)
+  assert.ok(!serialized.includes('dbuser'))
+  assert.ok(!serialized.includes('db.example.com'))
+  assert.ok(!serialized.includes('SuperSecret123'))
 })
 
 test(

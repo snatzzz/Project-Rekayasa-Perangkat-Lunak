@@ -63,10 +63,13 @@ if (isDev) {
 
   if (err instanceof Prisma.PrismaClientInitializationError) {
     message = 'Gagal inisialisasi koneksi database: ' + (err.errorCode || 'NO_CODE')
-    errorDetails = [err.message ? err.message.replace(/(\/\/[^:]+:)[^@]+(@)/, '$1***$2') : 'Initialization error']
+    // Details name the DB host and user: only expose them outside production
+    errorDetails = isDev
+      ? [err.message ? err.message.replace(/(\/\/[^:]+:)[^@]+(@)/, '$1***$2') : 'Initialization error']
+      : null
   } else if (err instanceof Prisma.PrismaClientRustPanicError) {
     message = 'Database engine panic'
-    errorDetails = [err.message ? err.message.split('\n')[0] : 'Rust panic']
+    errorDetails = isDev ? [err.message ? err.message.split('\n')[0] : 'Rust panic'] : null
   } else if (err instanceof Error) {
     // In production the raw message may carry internals (hosts, queries, credentials): keep it in the logs only
     message = isDev ? err.message : 'Terjadi kesalahan pada layanan'
