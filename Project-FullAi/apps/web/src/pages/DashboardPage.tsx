@@ -331,8 +331,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 <div>
                   <div className="font-bold text-sm text-white">{item.maintenanceType}</div>
                   <div className="text-xs text-rose-400 mt-1">
-                    Terlewat {Math.abs(item.remainingKm).toLocaleString()} KM atau{' '}
-                    {Math.abs(item.remainingDays)} hari
+                    {/* OVERDUE can be triggered by km OR by time: only report the limit actually exceeded */}
+                    Terlewat{' '}
+                    {[
+                      item.remainingKm <= 0 ? `${Math.abs(item.remainingKm).toLocaleString()} KM` : null,
+                      item.remainingDays <= 0 ? `${Math.abs(item.remainingDays)} hari` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' dan ')}
                   </div>
                 </div>
                 <button
