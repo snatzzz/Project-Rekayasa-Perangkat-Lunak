@@ -15,6 +15,10 @@ process.env.VERCEL = '1' // keeps server.ts from calling app.listen() on import
 const { default: app } = await import('../server.js')
 const { getRecommendations } = await import('../services/recommendation.service.js')
 const { updateService } = await import('../controllers/service.controller.js')
+const { updateMotorcycleSchema } = await import('../schemas/motorcycle.schema.js')
+const { createMileageSchema } = await import('../schemas/mileage.schema.js')
+const { createServiceSchema, updateServiceSchema } = await import('../schemas/service.schema.js')
+const { createMaintenanceSchema, updateMaintenanceSchema } = await import('../schemas/maintenance.schema.js')
 const { invoke, stubPrisma, restorePrisma, daysAgo, makeMotorcycle, makeSchedule } = await import(
   '../controllers/testHelpers.js'
 )
@@ -132,4 +136,30 @@ test('BUG-018: editing an older service does not roll back a schedule synced fro
   } finally {
     restorePrisma()
   }
+})
+
+// BUG-019: z.coerce silently turned blank/null/boolean km values into 0 and false dates into 1970
+test('BUG-019: update schemas reject null or blank km instead of storing 0', () => {
+  assert.equal(updateMotorcycleSchema.safeParse({ currentMileage: null }).success, false)
+  assert.equal(updateServiceSchema.safeParse({ mileage: '' }).success, false)
+  assert.equal(updateServiceSchema.safeParse({ mileage: null }).success, false)
+  assert.equal(updateMaintenanceSchema.safeParse({ lastServiceMileage: '  ' }).success, false)
+  assert.equal(updateMaintenanceSchema.safeParse({ lastServiceMileage: null }).success, false)
+})
+
+test('BUG-019: create schemas reject boolean km and boolean/array dates', () => {
+  const service = { serviceType: 'Ganti Oli', serviceDate: '2026-01-10', cost: 50000 }
+  const schedule = { maintenanceType: 'Ganti Oli', intervalKm: 2000, intervalDays: 60, lastServiceDate: '2026-01-10' }
+
+  assert.equal(createServiceSchema.safeParse({ ...service, mileage: true }).success, false)
+  assert.equal(createMaintenanceSchema.safeParse({ ...schedule, lastServiceMileage: false }).success, false)
+  assert.equal(createMileageSchema.safeParse({ mileage: 1000, recordedAt: true }).success, false)
+  assert.equal(createMileageSchema.safeParse({ mileage: 1000, recordedAt: [] }).success, false)
+})
+
+test('BUG-019: legitimate values (including 0 and numeric strings) are still accepted', () => {
+  assert.equal(updateMotorcycleSchema.safeParse({ currentMileage: 0 }).success, true)
+  assert.equal(updateServiceSchema.safeParse({ mileage: '12000' }).success, true)
+  assert.equal(updateMaintenanceSchema.safeParse({ lastServiceMileage: 0 }).success, true)
+  assert.equal(createMileageSchema.safeParse({ mileage: 1000, recordedAt: '2026-01-10' }).success, true)
 })

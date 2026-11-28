@@ -181,9 +181,7 @@ test('rejects blank maintenanceType in partial update', () => {
   assert.equal(result.success, false)
 })
 
-test('BUG: rejects empty string lastServiceMileage instead of coercing it to zero', {
-  todo: 'BUG: lastServiceMileage uses z.coerce.number without the empty-string guard, so "" becomes 0 and is accepted',
-}, () => {
+test('BUG: rejects empty string lastServiceMileage instead of coercing it to zero', () => {
   const result = createMaintenanceSchema.safeParse({
     ...validMaintenance,
     lastServiceMileage: '',

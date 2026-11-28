@@ -180,9 +180,7 @@ test('accepts recordedAt given as a Date instance', () => {
   }
 })
 
-test('BUG: rejects boolean recordedAt instead of coercing it to the Unix epoch', {
-  todo: 'BUG: recordedAt uses z.coerce.date, so false is coerced to 1970-01-01 and accepted',
-}, () => {
+test('BUG: rejects boolean recordedAt instead of coercing it to the Unix epoch', () => {
   const result = createMileageSchema.safeParse({
     mileage: 1000,
     recordedAt: false,

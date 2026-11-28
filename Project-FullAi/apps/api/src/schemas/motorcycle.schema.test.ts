@@ -178,9 +178,7 @@ test('rejects non-numeric string current mileage', () => {
   assert.equal(result.success, false)
 })
 
-test('BUG: rejects null current mileage instead of coercing it to zero', {
-  todo: 'BUG: motorcycle mileageSchema coerces null to 0 (z.coerce.number), unlike mileage.schema which rejects null',
-}, () => {
+test('BUG: rejects null current mileage instead of coercing it to zero', () => {
   const result = createMotorcycleSchema.safeParse({
     ...validMotorcycle,
     currentMileage: null,

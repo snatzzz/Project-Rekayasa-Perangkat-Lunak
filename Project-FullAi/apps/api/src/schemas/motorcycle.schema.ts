@@ -3,8 +3,12 @@ import { z } from 'zod'
 const currentYear = new Date().getFullYear()
 
 const mileageSchema = z.preprocess(
+  // '', null, booleans and arrays must not be coerced to 0 by z.coerce.number()
   (value) =>
-    typeof value === 'string' && value.trim() === ''
+    (typeof value === 'string' && value.trim() === '') ||
+    value === null ||
+    typeof value === 'boolean' ||
+    Array.isArray(value)
       ? Number.NaN
       : value,
   z.coerce

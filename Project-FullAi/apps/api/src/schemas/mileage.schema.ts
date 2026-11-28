@@ -24,6 +24,10 @@ const recordedAtSchema = z.preprocess(
     if (value === undefined || value === null || value === '') {
       return undefined
     }
+    // z.coerce.date() would turn false/true/[] into a 1970 timestamp
+    if (typeof value === 'boolean' || Array.isArray(value)) {
+      return Number.NaN
+    }
     return value
   },
   z.coerce

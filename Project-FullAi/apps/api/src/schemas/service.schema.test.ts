@@ -188,9 +188,7 @@ test('accepts null notes in partial update to clear them', () => {
   }
 })
 
-test('BUG: rejects empty string mileage instead of coercing it to zero', {
-  todo: 'BUG: service mileage uses z.coerce.number without the empty-string guard, so "" becomes 0 and is accepted',
-}, () => {
+test('BUG: rejects empty string mileage instead of coercing it to zero', () => {
   const result = createServiceSchema.safeParse({
     ...validService,
     mileage: '',
