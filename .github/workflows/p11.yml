@@ -1,0 +1,88 @@
+name: P11 CI
+
+on:
+  push:
+    branches: [v1.0_dev]
+  pull_request:
+    branches: [v1.0_dev]
+
+# Gating: test -> build -> deploy-preview. A failing test stops the pipeline,
+# so build and deploy-preview never run.
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Project-FullAi/apps/api
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: Project-FullAi/apps/api/package-lock.json
+
+      - name: Install dependencies (api)
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Run unit tests (api)
+        run: npm test
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            Project-FullAi/apps/api/package-lock.json
+            Project-FullAi/apps/web/package-lock.json
+
+      - name: Install dependencies (api)
+        run: npm ci
+        working-directory: Project-FullAi/apps/api
+
+      - name: Build api
+        run: npm run build
+        working-directory: Project-FullAi/apps/api
+
+      - name: Install dependencies (web)
+        run: npm ci
+        working-directory: Project-FullAi/apps/web
+
+      - name: Build web
+        run: npm run build
+        working-directory: Project-FullAi/apps/web
+
+  deploy-preview:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/v1.0_dev'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Preview only: no --prod flag. Run from the repo root because the
+      # Vercel projects use Root Directory = Project-FullAi/apps/{web,api}.
+      - name: Deploy web (Vercel Preview)
+        run: npx --yes vercel@68 deploy --yes --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_WEB }}
+
+      - name: Deploy api (Vercel Preview)
+        run: npx --yes vercel@68 deploy --yes --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_API }}
