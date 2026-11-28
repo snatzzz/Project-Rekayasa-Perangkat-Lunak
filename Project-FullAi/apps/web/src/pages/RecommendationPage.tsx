@@ -20,7 +20,7 @@ export const RecommendationPage: React.FC = () => {
     'tarikan motor terasa berat dan loyo',
     'suara mesin kasar dan ngelitik',
     'stang kemudi oleng dan tidak stabil',
-    'mesin motor cepat panas dan indikator radiator nyala',
+    'mesin motor cepat panas dan air radiator mendidih',
   ]
 
   const handleSearch = async (queryText?: string) => {
