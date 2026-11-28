@@ -16,9 +16,7 @@ test('rejects complaint shorter than 3 characters after trimming', () => {
   assert.equal(result.success, false)
 })
 
-test('BUG: rejects complaint longer than 500 characters', {
-  todo: 'BUG: recommendationSchema has no max(500) rule; complaints of 501+ characters are accepted',
-}, () => {
+test('rejects complaint longer than 500 characters', () => {
   const longText = 'a'.repeat(501)
   const result = recommendationSchema.safeParse({
     complaint: longText,
