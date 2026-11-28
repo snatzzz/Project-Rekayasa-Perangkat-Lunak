@@ -28,3 +28,9 @@ yarn-error.log*
 # OS
 .DS_Store
 Thumbs.db
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# graphify
+graphify-out/
