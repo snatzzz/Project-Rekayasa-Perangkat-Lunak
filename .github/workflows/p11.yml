@@ -75,14 +75,22 @@ jobs:
 
       # Preview only: no --prod flag. Run from the repo root because the
       # Vercel projects use Root Directory = Project-FullAi/apps/{web,api}.
-      - name: Deploy web (Vercel Preview)
-        run: npx --yes vercel@68 deploy --yes --token=${{ secrets.VERCEL_TOKEN }}
-        env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_WEB }}
-
+      # The api is deployed first so the web preview calls the api preview
+      # (preview DB), not the production api.
       - name: Deploy api (Vercel Preview)
-        run: npx --yes vercel@68 deploy --yes --token=${{ secrets.VERCEL_TOKEN }}
+        id: api
+        run: |
+          url=$(npx --yes vercel@68 deploy --yes --token=${{ secrets.VERCEL_TOKEN }})
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "API preview: $url" >> "$GITHUB_STEP_SUMMARY"
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_API }}
+
+      - name: Deploy web (Vercel Preview)
+        run: |
+          url=$(npx --yes vercel@68 deploy --yes --token=${{ secrets.VERCEL_TOKEN }} --build-env VITE_API_URL=${{ steps.api.outputs.url }}/api)
+          echo "Web preview: $url" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_WEB }}
