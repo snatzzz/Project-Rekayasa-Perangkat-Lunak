@@ -88,3 +88,123 @@ test('calculates OVERDUE status when remaining days is zero or negative', () => 
   assert.equal(result.status, 'OVERDUE')
   assert.ok(result.remainingDays <= 0)
 })
+
+const DAY_MS = 24 * 60 * 60 * 1000
+// nextDate for baseSchedule = 2026-01-01 + 60 days = 2026-03-02T00:00:00.000Z
+const baseNextDate = new Date('2026-03-02T00:00:00.000Z')
+
+function daysBeforeNextDate(days: number): Date {
+  return new Date(baseNextDate.getTime() - days * DAY_MS)
+}
+
+test('returns DUE SOON when remaining km is exactly 10% of interval', () => {
+  const result = calculateMaintenanceStatus(baseSchedule, 11800, refDate)
+
+  assert.equal(result.remainingKm, 200)
+  assert.equal(result.status, 'DUE SOON')
+})
+
+test('returns UPCOMING when remaining km is 1 km above the 10% threshold', () => {
+  const result = calculateMaintenanceStatus(baseSchedule, 11799, refDate)
+
+  assert.equal(result.remainingKm, 201)
+  assert.equal(result.status, 'UPCOMING')
+})
+
+test('returns DUE when remaining km is exactly 5% of interval', () => {
+  const result = calculateMaintenanceStatus(baseSchedule, 11900, refDate)
+
+  assert.equal(result.remainingKm, 100)
+  assert.equal(result.status, 'DUE')
+})
+
+test('returns DUE SOON when remaining km is 1 km above the 5% threshold', () => {
+  const result = calculateMaintenanceStatus(baseSchedule, 11899, refDate)
+
+  assert.equal(result.remainingKm, 101)
+  assert.equal(result.status, 'DUE SOON')
+})
+
+test('returns DUE SOON when remaining days is exactly 7', () => {
+  const result = calculateMaintenanceStatus(baseSchedule, 10500, daysBeforeNextDate(7))
+
+  assert.equal(result.remainingDays, 7)
+  assert.equal(result.status, 'DUE SOON')
+})
+
+test('returns UPCOMING when remaining days is 8', () => {
+  const result = calculateMaintenanceStatus(baseSchedule, 10500, daysBeforeNextDate(8))
+
+  assert.equal(result.remainingDays, 8)
+  assert.equal(result.status, 'UPCOMING')
+})
+
+test('returns DUE when remaining days is exactly 3', () => {
+  const result = calculateMaintenanceStatus(baseSchedule, 10500, daysBeforeNextDate(3))
+
+  assert.equal(result.remainingDays, 3)
+  assert.equal(result.status, 'DUE')
+})
+
+test('returns DUE SOON when remaining days is 4', () => {
+  const result = calculateMaintenanceStatus(baseSchedule, 10500, daysBeforeNextDate(4))
+
+  assert.equal(result.remainingDays, 4)
+  assert.equal(result.status, 'DUE SOON')
+})
+
+test('returns OVERDUE when reference date is exactly the next service date', () => {
+  const result = calculateMaintenanceStatus(baseSchedule, 10500, baseNextDate)
+
+  assert.equal(result.remainingDays, 0)
+  assert.equal(result.status, 'OVERDUE')
+})
+
+test('rounds a partial remaining day up so 1 ms before next date is still 1 day (DUE)', () => {
+  const almostDue = new Date(baseNextDate.getTime() - 1)
+  const result = calculateMaintenanceStatus(baseSchedule, 10500, almostDue)
+
+  assert.equal(result.remainingDays, 1)
+  assert.equal(result.status, 'DUE')
+})
+
+test('uses the most severe status when km and date fall into different bands', () => {
+  // km: 150 remaining => DUE SOON band; date: 2 days remaining => DUE band
+  const result = calculateMaintenanceStatus(baseSchedule, 11850, daysBeforeNextDate(2))
+
+  assert.equal(result.status, 'DUE')
+})
+
+test('applies a minimum 1 km DUE threshold when 5% of a tiny interval rounds to zero', () => {
+  const tinySchedule: RawMaintenanceSchedule = { ...baseSchedule, intervalKm: 5, lastServiceMileage: 100 }
+  // 5% of 5 = 0.25 => rounds to 0, clamped to 1 km
+  const result = calculateMaintenanceStatus(tinySchedule, 104, refDate)
+
+  assert.equal(result.remainingKm, 1)
+  assert.equal(result.status, 'DUE')
+})
+
+test('computes nextDate as lastServiceDate plus intervalDays in ISO format', () => {
+  const result = calculateMaintenanceStatus(baseSchedule, 10500, refDate)
+
+  assert.equal(result.nextDate, '2026-03-02T00:00:00.000Z')
+})
+
+test('clamps progressPercent to 0 when current mileage is below last service mileage', () => {
+  const result = calculateMaintenanceStatus(baseSchedule, 9000, refDate)
+
+  assert.equal(result.progressPercent, 0)
+  assert.equal(result.remainingKm, 3000)
+  assert.equal(result.status, 'UPCOMING')
+})
+
+test('defaults the reference date to the current time when not provided', () => {
+  const tenDaysAgo = new Date(Date.now() - 10 * DAY_MS)
+  const recentSchedule: RawMaintenanceSchedule = { ...baseSchedule, lastServiceDate: tenDaysAgo }
+
+  const result = calculateMaintenanceStatus(recentSchedule, 10500)
+
+  // 60-day interval, 10 days elapsed => 50 days remaining (partial day rounds up)
+  assert.equal(result.remainingDays, 50)
+  assert.equal(result.status, 'UPCOMING')
+})
