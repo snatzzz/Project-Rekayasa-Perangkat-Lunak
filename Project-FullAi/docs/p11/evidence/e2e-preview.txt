@@ -1,0 +1,33 @@
+E2E P11 — 2026-11-28T20:19:02.916Z — https://smart-motorcycle-qabwq6ukp-san-19a3.vercel.app/api
+
+PASS  Motorcycle: create → 201/200  — status 201
+PASS  Motorcycle: empty brand → 400  — status 400
+PASS  Motorcycle: get by id  — status 200
+PASS  Motorcycle: id 0 → 400  — status 400
+PASS  Motorcycle: unknown id → 404  — status 404
+PASS  Motorcycle: lower km on update → 400  — status 400
+PASS  Mileage: add 12500 km  — status 201
+PASS  Mileage: lower km → 400  — status 400
+PASS  Mileage: empty km → 400 (BUG-019)  — status 400
+PASS  Mileage: history lists record  — status 200
+PASS  Maintenance: create schedule  — status 201
+PASS  Maintenance: status computed OVERDUE (12500 km ≥ 12000, 70 > 60 days)  — status OVERDUE
+PASS  Maintenance: intervalKm 0 → 400  — status 400
+PASS  Health score: returns 0–100 with reasons  — score 75
+PASS  Service: create  — status 201
+PASS  Service→Maintenance: schedule synced to 12600 km  — last 12600, status UPCOMING
+PASS  Health score: improves after service  — 75 → 100
+PASS  Service: update  — status 200
+PASS  Service edit → schedule resynced (BUG-018)  — last 12700
+PASS  Service: unknown motorcycle → 404 (BUG-017)  — status 404
+PASS  Recommendation: rule matched + disclaimer  — status 200
+PASS  Recommendation: < 3 chars → 400  — status 400
+PASS  Recommendation: > 500 chars → 400  — status 400
+PASS  Dashboard: loads with totalServices = 1  — status 200, total 1
+PASS  Unknown route → JSON 404 (BUG-012)  — status 404
+PASS  Service: delete  — status 200
+PASS  Maintenance: delete  — status 200
+PASS  Motorcycle: delete (cascade)  — status 200
+PASS  Motorcycle: gone after delete → 404  — status 404
+
+TOTAL: 29 pass, 0 fail
