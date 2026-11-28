@@ -117,3 +117,76 @@ test('rejects invalid recordedAt date format', () => {
 
   assert.equal(result.success, false)
 })
+
+test('accepts zero mileage (lower boundary)', () => {
+  const result = createMileageSchema.safeParse({
+    mileage: 0,
+  })
+
+  assert.equal(result.success, true)
+})
+
+test('accepts numeric string with surrounding whitespace', () => {
+  const result = createMileageSchema.safeParse({
+    mileage: ' 15000 ',
+  })
+
+  assert.equal(result.success, true)
+  if (result.success) {
+    assert.equal(result.data.mileage, 15000)
+  }
+})
+
+test('rejects decimal numeric string such as 12.5', () => {
+  const result = createMileageSchema.safeParse({
+    mileage: '12.5',
+  })
+
+  assert.equal(result.success, false)
+})
+
+test('rejects non-numeric string mileage', () => {
+  const result = createMileageSchema.safeParse({
+    mileage: 'abc',
+  })
+
+  assert.equal(result.success, false)
+})
+
+test('rejects missing mileage field', () => {
+  const result = createMileageSchema.safeParse({})
+
+  assert.equal(result.success, false)
+})
+
+test('rejects negative mileage given as numeric string', () => {
+  const result = createMileageSchema.safeParse({
+    mileage: '-5',
+  })
+
+  assert.equal(result.success, false)
+})
+
+test('accepts recordedAt given as a Date instance', () => {
+  const recordedAt = new Date('2026-01-02T00:00:00.000Z')
+  const result = createMileageSchema.safeParse({
+    mileage: 1000,
+    recordedAt,
+  })
+
+  assert.equal(result.success, true)
+  if (result.success) {
+    assert.equal(result.data.recordedAt?.getTime(), recordedAt.getTime())
+  }
+})
+
+test('BUG: rejects boolean recordedAt instead of coercing it to the Unix epoch', {
+  todo: 'BUG: recordedAt uses z.coerce.date, so false is coerced to 1970-01-01 and accepted',
+}, () => {
+  const result = createMileageSchema.safeParse({
+    mileage: 1000,
+    recordedAt: false,
+  })
+
+  assert.equal(result.success, false)
+})

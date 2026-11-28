@@ -13,6 +13,8 @@ const validMotorcycle = {
   currentMileage: 18500,
 }
 
+const currentYear = new Date().getFullYear()
+
 test('accepts valid motorcycle data', () => {
   const result = createMotorcycleSchema.safeParse(validMotorcycle)
 
@@ -58,4 +60,139 @@ test('accepts a valid partial update', () => {
   })
 
   assert.equal(result.success, true)
+})
+
+test('rejects year below 1950', () => {
+  const result = createMotorcycleSchema.safeParse({
+    ...validMotorcycle,
+    year: 1949,
+  })
+
+  assert.equal(result.success, false)
+})
+
+test('accepts year exactly at the 1950 minimum', () => {
+  const result = createMotorcycleSchema.safeParse({
+    ...validMotorcycle,
+    year: 1950,
+  })
+
+  assert.equal(result.success, true)
+})
+
+test('accepts year of next calendar year (maximum allowed)', () => {
+  const result = createMotorcycleSchema.safeParse({
+    ...validMotorcycle,
+    year: currentYear + 1,
+  })
+
+  assert.equal(result.success, true)
+})
+
+test('rejects year two calendar years ahead', () => {
+  const result = createMotorcycleSchema.safeParse({
+    ...validMotorcycle,
+    year: currentYear + 2,
+  })
+
+  assert.equal(result.success, false)
+})
+
+test('rejects non-integer year', () => {
+  const result = createMotorcycleSchema.safeParse({
+    ...validMotorcycle,
+    year: 2023.5,
+  })
+
+  assert.equal(result.success, false)
+})
+
+test('coerces numeric string year into a number', () => {
+  const result = createMotorcycleSchema.safeParse({
+    ...validMotorcycle,
+    year: '2023',
+  })
+
+  assert.equal(result.success, true)
+  if (result.success) {
+    assert.equal(result.data.year, 2023)
+  }
+})
+
+test('rejects empty string year', () => {
+  const result = createMotorcycleSchema.safeParse({
+    ...validMotorcycle,
+    year: '',
+  })
+
+  assert.equal(result.success, false)
+})
+
+test('trims surrounding whitespace from brand and model', () => {
+  const result = createMotorcycleSchema.safeParse({
+    ...validMotorcycle,
+    brand: '  Honda  ',
+    model: ' Vario 160 ',
+  })
+
+  assert.equal(result.success, true)
+  if (result.success) {
+    assert.equal(result.data.brand, 'Honda')
+    assert.equal(result.data.model, 'Vario 160')
+  }
+})
+
+test('rejects create without brand', () => {
+  const result = createMotorcycleSchema.safeParse({
+    ...validMotorcycle,
+    brand: undefined,
+  })
+
+  assert.equal(result.success, false)
+})
+
+test('accepts zero current mileage (lower boundary)', () => {
+  const result = createMotorcycleSchema.safeParse({
+    ...validMotorcycle,
+    currentMileage: 0,
+  })
+
+  assert.equal(result.success, true)
+})
+
+test('rejects non-integer current mileage', () => {
+  const result = createMotorcycleSchema.safeParse({
+    ...validMotorcycle,
+    currentMileage: 1500.5,
+  })
+
+  assert.equal(result.success, false)
+})
+
+test('rejects non-numeric string current mileage', () => {
+  const result = createMotorcycleSchema.safeParse({
+    ...validMotorcycle,
+    currentMileage: 'abc',
+  })
+
+  assert.equal(result.success, false)
+})
+
+test('BUG: rejects null current mileage instead of coercing it to zero', {
+  todo: 'BUG: motorcycle mileageSchema coerces null to 0 (z.coerce.number), unlike mileage.schema which rejects null',
+}, () => {
+  const result = createMotorcycleSchema.safeParse({
+    ...validMotorcycle,
+    currentMileage: null,
+  })
+
+  assert.equal(result.success, false)
+})
+
+test('rejects partial update with year below 1950', () => {
+  const result = updateMotorcycleSchema.safeParse({
+    year: 1949,
+  })
+
+  assert.equal(result.success, false)
 })

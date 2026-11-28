@@ -87,3 +87,114 @@ test('accepts valid partial update on service', () => {
     assert.equal(result.data.cost, 85000)
   }
 })
+
+test('trims surrounding whitespace from serviceType', () => {
+  const result = createServiceSchema.safeParse({
+    ...validService,
+    serviceType: '  Ganti Oli Mesin  ',
+  })
+
+  assert.equal(result.success, true)
+  if (result.success) {
+    assert.equal(result.data.serviceType, 'Ganti Oli Mesin')
+  }
+})
+
+test('rejects create without serviceType', () => {
+  const result = createServiceSchema.safeParse({
+    ...validService,
+    serviceType: undefined,
+  })
+
+  assert.equal(result.success, false)
+})
+
+test('rejects create without serviceDate', () => {
+  const result = createServiceSchema.safeParse({
+    ...validService,
+    serviceDate: undefined,
+  })
+
+  assert.equal(result.success, false)
+})
+
+test('accepts zero mileage (lower boundary)', () => {
+  const result = createServiceSchema.safeParse({
+    ...validService,
+    mileage: 0,
+  })
+
+  assert.equal(result.success, true)
+})
+
+test('rejects non-integer mileage in service', () => {
+  const result = createServiceSchema.safeParse({
+    ...validService,
+    mileage: 1200.5,
+  })
+
+  assert.equal(result.success, false)
+})
+
+test('accepts zero cost (lower boundary)', () => {
+  const result = createServiceSchema.safeParse({
+    ...validService,
+    cost: 0,
+  })
+
+  assert.equal(result.success, true)
+})
+
+test('coerces numeric string cost into a number', () => {
+  const result = createServiceSchema.safeParse({
+    ...validService,
+    cost: '75000',
+  })
+
+  assert.equal(result.success, true)
+  if (result.success) {
+    assert.equal(result.data.cost, 75000)
+  }
+})
+
+test('trims surrounding whitespace from notes', () => {
+  const result = createServiceSchema.safeParse({
+    ...validService,
+    notes: '  catatan servis  ',
+  })
+
+  assert.equal(result.success, true)
+  if (result.success) {
+    assert.equal(result.data.notes, 'catatan servis')
+  }
+})
+
+test('rejects negative cost in partial update', () => {
+  const result = updateServiceSchema.safeParse({
+    cost: -1,
+  })
+
+  assert.equal(result.success, false)
+})
+
+test('accepts null notes in partial update to clear them', () => {
+  const result = updateServiceSchema.safeParse({
+    notes: null,
+  })
+
+  assert.equal(result.success, true)
+  if (result.success) {
+    assert.equal(result.data.notes, null)
+  }
+})
+
+test('BUG: rejects empty string mileage instead of coercing it to zero', {
+  todo: 'BUG: service mileage uses z.coerce.number without the empty-string guard, so "" becomes 0 and is accepted',
+}, () => {
+  const result = createServiceSchema.safeParse({
+    ...validService,
+    mileage: '',
+  })
+
+  assert.equal(result.success, false)
+})
