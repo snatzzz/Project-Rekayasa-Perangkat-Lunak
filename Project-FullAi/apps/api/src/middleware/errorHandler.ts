@@ -3,6 +3,11 @@ import { ZodError } from 'zod'
 import { Prisma } from '@prisma/client'
 import { sendError } from '../utils/response.js'
 
+// Unknown routes must answer with the same JSON envelope as every other endpoint
+export function notFoundHandler(req: Request, res: Response): void {
+  sendError(res, 'Endpoint tidak ditemukan', null, 404)
+}
+
 export function errorHandler(
   err: unknown,
   req: Request,

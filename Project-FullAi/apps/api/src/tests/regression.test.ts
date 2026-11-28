@@ -1,0 +1,42 @@
+// Wave 2 QA regression tests. Every test here reproduces a bug recorded in issues.md.
+// No real database is ever used: DATABASE_URL points at an unreachable dummy host and
+// any Prisma call a test needs is replaced with mock.method().
+import { test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import type { Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
+
+// Must be set before server.ts (and utils/prisma.ts) is imported. dotenv never overrides
+// variables that already exist, so a local .env cannot point these tests at a real database.
+process.env.DATABASE_URL = 'mysql://regression:regression@127.0.0.1:1/regression_test'
+process.env.NODE_ENV = 'production'
+process.env.VERCEL = '1' // keeps server.ts from calling app.listen() on import
+
+const { default: app } = await import('../server.js')
+
+let server: Server
+let baseUrl = ''
+
+before(async () => {
+  await new Promise<void>((resolve) => {
+    server = app.listen(0, '127.0.0.1', () => {
+      baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+      resolve()
+    })
+  })
+})
+
+after(async () => {
+  await new Promise<void>((resolve) => server.close(() => resolve()))
+})
+
+// BUG-012: unknown routes returned Express' HTML "Cannot GET" page instead of the JSON envelope
+test('BUG-012: unknown route returns JSON 404 in the standard response envelope', async () => {
+  const res = await fetch(`${baseUrl}/api/tidak-ada`)
+
+  assert.equal(res.status, 404)
+  assert.match(res.headers.get('content-type') ?? '', /application\/json/)
+  const body = await res.json()
+  assert.equal(body.success, false)
+  assert.equal(body.message, 'Endpoint tidak ditemukan')
+})

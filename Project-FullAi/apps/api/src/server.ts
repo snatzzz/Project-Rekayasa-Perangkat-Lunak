@@ -2,7 +2,7 @@ import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
 import apiRouter from './routes/index.js'
-import { errorHandler } from './middleware/errorHandler.js'
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
 
 dotenv.config()
 
@@ -46,6 +46,9 @@ app.get('/', (req, res) => {
 
 // Mount REST API
 app.use('/api', apiRouter)
+
+// JSON 404 for unknown routes (instead of Express' default HTML page)
+app.use(notFoundHandler)
 
 // Centralized error handling
 app.use(errorHandler)
