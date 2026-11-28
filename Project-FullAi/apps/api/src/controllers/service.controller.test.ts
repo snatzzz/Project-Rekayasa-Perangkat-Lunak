@@ -70,7 +70,6 @@ describe('getServices', () => {
 
   test(
     'responds 404 when the motorcycle does not exist',
-    { todo: 'BUG: getServices never checks the motorcycle exists and returns 200 with an empty list' },
     async () => {
       stubPrisma('motorcycle', 'findUnique', async () => null)
       stubPrisma('serviceHistory', 'findMany', async () => [])

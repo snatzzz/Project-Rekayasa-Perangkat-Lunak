@@ -11,6 +11,15 @@ export async function getServices(req: Request, res: Response, next: NextFunctio
       return
     }
 
+    const motorcycle = await prisma.motorcycle.findUnique({
+      where: { id: motorcycleId },
+    })
+
+    if (!motorcycle) {
+      sendError(res, 'Motor tidak ditemukan', null, 404)
+      return
+    }
+
     const services = await prisma.serviceHistory.findMany({
       where: { motorcycleId },
       orderBy: [{ serviceDate: 'desc' }, { id: 'desc' }],
