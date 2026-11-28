@@ -143,7 +143,7 @@ Jumlah awal sebelum P11 adalah 49 s.d. 51 test. Test yang ditambahkan memeriksa 
 | Job `build` | Skipped | Skipped | Sukses |
 | Job `deploy-preview` | Skipped | Skipped | Sukses |
 | Yang dibuktikan | Test gagal menghentikan pipeline sebelum build | Efek merah: test gagal, build dan deploy tidak jalan, Preview lama tetap aman | Jalur penuh berjalan sampai Vercel Preview |
-| Run #4 | — (diisi setelah push final) | | |
+| Run #4 (tip final) | [46189005764](https://github.com/snatzzz/Project-Rekayasa-Perangkat-Lunak/actions/runs/46189005764) · commit `d532d94` | 265 test: 265 pass, 0 fail · `test` → `build` → `deploy-preview` sukses | API https://smart-motorcycle-jij56vmpc-san-19a3.vercel.app · Web https://smart-motorcycle-1qbku1p92-san-19a3.vercel.app · E2E 29/29 (`e2e-preview-run4.txt`) |
 
 **Penjelasan skenario merah:** test simulasi sengaja gagal. Job `test` keluar dengan kode 1, sehingga `build` dan `deploy-preview` tidak dijalankan. Tidak ada deployment baru yang dibuat, dan Preview yang sudah berjalan tetap dipertahankan. Test simulasi dihapus pada `072c23e`.
 
@@ -264,7 +264,7 @@ Log lengkap setiap run tersedia di GitHub Actions (tautan di bagian 6).
 - [x] E2E terhadap API preview: 29/29
 - [x] BUG-012 s.d. BUG-023 diperbaiki dan dicatat di `issues.md`
 - [x] Tidak ada secret, host database, atau username di dokumen dan evidence
-- [ ] Run #4 pada tip final (menunggu push final)
+- [x] Run #4 pada tip final hijau (265/265, deploy Preview sukses, E2E 29/29)
 - [ ] Push ke remote (menunggu konfirmasi pemilik)
 - [ ] Branch `V1.1` dibuat dari tip `v1.0_dev` yang hijau
 
