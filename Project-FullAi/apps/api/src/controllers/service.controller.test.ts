@@ -266,9 +266,11 @@ describe('updateService', () => {
     }))
     stubPrisma('serviceHistory', 'update', async () => makeService({ mileage: 13000 }))
     const updateMotorcycle = stubPrisma('motorcycle', 'update', async () => makeMotorcycle())
+    stubPrisma('maintenanceSchedule', 'findMany', async () => [])
 
-    await invoke(updateService, { params: { id: '1' }, body: { mileage: 13000 } })
+    const { res } = await invoke(updateService, { params: { id: '1' }, body: { mileage: 13000 } })
 
+    assert.equal(res.statusCode, 200)
     assert.deepEqual(updateMotorcycle.mock.calls[0].arguments[0], {
       where: { id: 3 },
       data: { currentMileage: 13000 },
