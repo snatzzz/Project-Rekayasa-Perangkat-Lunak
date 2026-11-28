@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [v1.0_dev]
 
+permissions:
+  contents: read
+
 # Gating: test -> build -> deploy-preview. A failing test stops the pipeline,
 # so build and deploy-preview never run.
 jobs:
@@ -15,9 +18,9 @@ jobs:
       run:
         working-directory: Project-FullAi/apps/api
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -36,9 +39,9 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -67,9 +70,9 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/v1.0_dev'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
 
@@ -80,17 +83,19 @@ jobs:
       - name: Deploy api (Vercel Preview)
         id: api
         run: |
-          url=$(npx --yes vercel@68 deploy --yes --token=${{ secrets.VERCEL_TOKEN }})
+          url=$(npx --yes vercel@68 deploy --yes)
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "API preview: $url" >> "$GITHUB_STEP_SUMMARY"
         env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_API }}
 
       - name: Deploy web (Vercel Preview)
         run: |
-          url=$(npx --yes vercel@68 deploy --yes --token=${{ secrets.VERCEL_TOKEN }} --build-env VITE_API_URL=${{ steps.api.outputs.url }}/api)
+          url=$(npx --yes vercel@68 deploy --yes --build-env VITE_API_URL=${{ steps.api.outputs.url }}/api)
           echo "Web preview: $url" >> "$GITHUB_STEP_SUMMARY"
         env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_WEB }}
