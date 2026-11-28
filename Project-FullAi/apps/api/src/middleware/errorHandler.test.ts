@@ -132,7 +132,6 @@ test('masks database credentials in Prisma initialization error details', () => 
 
 test(
   'does not leak internal error messages in production',
-  { todo: 'BUG: in production, errorDetails still contains err.message (first line), leaking internal details' },
   () => {
     process.env.NODE_ENV = 'production'
 

@@ -56,8 +56,9 @@ if (isDev) {
     message = 'Database engine panic'
     errorDetails = [err.message ? err.message.split('\n')[0] : 'Rust panic']
   } else if (err instanceof Error) {
-    message = isDev ? err.message : 'Terjadi kesalahan pada layanan: ' + err.name
-    errorDetails = [err.message ? err.message.split('\n')[0] : 'Error']
+    // In production the raw message may carry internals (hosts, queries, credentials): keep it in the logs only
+    message = isDev ? err.message : 'Terjadi kesalahan pada layanan'
+    errorDetails = isDev ? [err.message ? err.message.split('\n')[0] : 'Error'] : null
   }
 
   sendError(res, message, errorDetails, 500)
