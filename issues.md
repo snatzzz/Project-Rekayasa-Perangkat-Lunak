@@ -41,6 +41,16 @@ Audit ini bertujuan untuk mengidentifikasi seluruh masalah dan bug setelah aplik
 | **BUG-009** | Validasi Input Keluhan Rekomendasi Terlalu Longgar (DDoS / Memory Risk) | Validation / Reliability | Medium | Issue #9 | RESOLVED |
 | **BUG-010** | Unhandled Negative/Zero Parameter ID Mengakibatkan Query Database Tidak Valid | API / Reliability | Medium | Issue #10 | RESOLVED |
 | **BUG-011** | Potensi Yatim Record Relasi (Orphan Records) Saat Penghapusan Motor | Database Integrity | High | Issue #11 | RESOLVED |
+| **BUG-012** | Endpoint Tidak Dikenal Mengembalikan Halaman HTML, Bukan JSON | API / Contract | Medium | Wave 2 QA | RESOLVED |
+| **BUG-013** | Body JSON Rusak / Terlalu Besar Dilaporkan Sebagai HTTP 500 | API / Error Handling | Medium | Wave 2 QA | RESOLVED |
+| **BUG-014** | Pesan Error Internal Bocor di Respons Production | Security / Error Handling | High | Wave 2 QA | RESOLVED |
+| **BUG-015** | Rekomendasi Salah Topik Karena Pencocokan Keyword Substring | Business Logic | Medium | Wave 2 QA | RESOLVED |
+| **BUG-016** | Dashboard `totalServices` Terpotong Maksimal 5 | API / Data | Low | Wave 2 QA | RESOLVED |
+| **BUG-017** | `GET /motorcycles/:id/services` Mengembalikan 200 untuk Motor yang Tidak Ada | API / Contract | Low | Wave 2 QA | RESOLVED |
+| **BUG-018** | Edit Riwayat Servis Tidak Menyinkronkan Jadwal Maintenance Terkait | Data Consistency | Medium | Wave 2 QA | RESOLVED |
+| **BUG-019** | `z.coerce` Mengubah Input Kosong/`null`/Boolean Menjadi 0 atau Tanggal 1970 | Validation | Medium | Wave 2 QA | RESOLVED |
+| **BUG-020** | Kartu Overdue Dashboard Menampilkan "Terlewat X KM" Padahal Masih Tersisa | UI / Display | Medium | Wave 2 QA | RESOLVED |
+| **BUG-021** | Tanggal Form Memakai Tanggal UTC: Default "Kemarin" dan Riwayat Kilometer "+-500 KM" | UI / Date Handling | Medium | Wave 2 QA | RESOLVED |
 
 ---
 
@@ -337,6 +347,307 @@ Menjalankan transaksi atomik eksplisit (`prisma.$transaction`) di `deleteMotorcy
 `Project-FullAi/apps/api/src/controllers/motorcycle.controller.ts`
 
 **Commit Hash**: `e46245e`
+
+---
+
+> **Wave 2 QA (P11, branch `v1.0_dev`)** — BUG-012 s.d. BUG-021 ditemukan lewat audit kontrak web↔api, smoke test API tanpa database (`DATABASE_URL` dummy `127.0.0.1:1`), dan unit test controller/schema dengan Prisma di-mock. Tidak ada database nyata yang disentuh. Regression test API ada di `Project-FullAi/apps/api/src/tests/regression.test.ts` serta test `todo` yang kini aktif di `src/**/*.test.ts`.
+
+### BUG-012 — Endpoint Tidak Dikenal Mengembalikan Halaman HTML, Bukan JSON
+- **GitHub Issue**: - (Wave 2 QA)
+- **Category**: API / Contract
+- **Severity**: Medium
+- **Environment**: Local & Production
+- **Status**: RESOLVED
+
+**Deskripsi Masalah**:
+Seluruh endpoint memakai format `{ success, message, data|error }`, tetapi route yang tidak terdaftar dijawab oleh handler bawaan Express berupa halaman HTML. Frontend (`request()` di `services/api.ts`) selalu memanggil `res.json()`, sehingga pengguna melihat pesan `Unexpected token '<' ... is not valid JSON`.
+
+**Langkah Reproduksi**:
+1. Jalankan API (`npx tsx src/server.ts`).
+2. `curl -i http://localhost:3000/api/tidak-ada`.
+
+**Expected Result**: HTTP 404 dengan `Content-Type: application/json` dan body `{"success":false,"message":"Endpoint tidak ditemukan","error":null}`.
+
+**Actual Result**: HTTP 404 `text/html` berisi `<!DOCTYPE html> ... Cannot GET /api/tidak-ada`.
+
+**Root Cause**: Tidak ada middleware 404 sebelum `errorHandler` di `server.ts`.
+
+**Solusi yang Diterapkan**: Menambah `notFoundHandler` (memakai `sendError`) di `middleware/errorHandler.ts` dan memasangnya setelah `app.use('/api', apiRouter)`.
+
+**File yang Diubah**:
+- `Project-FullAi/apps/api/src/middleware/errorHandler.ts`
+- `Project-FullAi/apps/api/src/server.ts`
+
+**Regression Test**: `regression.test.ts` → `BUG-012: unknown route returns JSON 404 in the standard response envelope`
+
+**Commit Hash**: `f899727`
+
+---
+
+### BUG-013 — Body JSON Rusak / Terlalu Besar Dilaporkan Sebagai HTTP 500
+- **GitHub Issue**: - (Wave 2 QA)
+- **Category**: API / Error Handling
+- **Severity**: Medium
+- **Environment**: Local & Production
+- **Status**: RESOLVED
+
+**Deskripsi Masalah**: Kesalahan dari sisi klien (JSON tidak valid, body > 1mb) dijawab sebagai kesalahan server 500, dan di mode development pesan parser mentah ikut dikirim.
+
+**Langkah Reproduksi**:
+1. `curl -i -X POST http://localhost:3000/api/motorcycles -H "Content-Type: application/json" -d '{"brand":'`
+2. Kirim body JSON berukuran > 1mb ke `POST /api/motorcycles/1/recommendation`.
+
+**Expected Result**: 400 `Format body request tidak valid` dan 413 `Ukuran body request terlalu besar`.
+
+**Actual Result**: 500 `Unexpected end of JSON input` dan 500 `request entity too large`.
+
+**Root Cause**: `errorHandler` mengabaikan properti `status` (4xx) milik error `express.json()`/body-parser dan memperlakukan semuanya sebagai error 500.
+
+**Solusi yang Diterapkan**: `errorHandler` meneruskan status 4xx dari error body-parser dengan pesan bersih tanpa detail internal.
+
+**File yang Diubah**: `Project-FullAi/apps/api/src/middleware/errorHandler.ts`
+
+**Regression Test**: `regression.test.ts` → `BUG-013: malformed JSON body is rejected with 400, not 500`, `BUG-013: body larger than the 1mb limit is rejected with 413, not 500`
+
+**Commit Hash**: `987dc1b`
+
+---
+
+### BUG-014 — Pesan Error Internal Bocor di Respons Production
+- **GitHub Issue**: - (Wave 2 QA)
+- **Category**: Security / Error Handling
+- **Severity**: High
+- **Environment**: Production
+- **Status**: RESOLVED
+
+**Deskripsi Masalah**: Pada `NODE_ENV=production`, error generik tetap mengirim `err.name` di `message` dan baris pertama `err.message` di `error`. Pesan error library/driver dapat memuat host, query, atau kredensial.
+
+**Langkah Reproduksi**:
+1. Panggil `errorHandler` dengan `new Error('connect failed: password=hunter2')` saat `NODE_ENV=production`, atau jalankan API production lalu kirim JSON rusak.
+2. Respons sebelumnya: `{"message":"Terjadi kesalahan pada layanan: SyntaxError","error":["Unexpected end of JSON input"]}` / `["connect failed: password=hunter2"]`.
+
+**Expected Result**: Production hanya mengembalikan `Terjadi kesalahan pada layanan` dengan `error: null`; detail cukup di log server (`console.error`).
+
+**Actual Result**: Detail internal ikut terkirim ke klien.
+
+**Root Cause**: Cabang `err instanceof Error` di `errorHandler` mengisi `errorDetails` tanpa memeriksa `isDev`.
+
+**Solusi yang Diterapkan**: Pada production, `message` generik dan `errorDetails = null`; development tetap menampilkan detail.
+
+**File yang Diubah**: `Project-FullAi/apps/api/src/middleware/errorHandler.ts`
+
+**Regression Test**: `middleware/errorHandler.test.ts` → `does not leak internal error messages in production` (status `todo` dicabut)
+
+**Commit Hash**: `cef3635`
+
+---
+
+### BUG-015 — Rekomendasi Salah Topik Karena Pencocokan Keyword Substring
+- **GitHub Issue**: - (Wave 2 QA)
+- **Category**: Business Logic
+- **Severity**: Medium
+- **Environment**: Local & Production
+- **Status**: RESOLVED
+
+**Deskripsi Masalah**: Keyword dicocokkan dengan `includes()`, sehingga `"matic"` cocok dengan `mati` dan `"kaki-kaki"` dengan `aki` (topik "Motor Susah Dinyalakan"). Contoh cepat bawaan halaman Rekomendasi, "mesin motor cepat panas dan indikator radiator nyala", juga menghasilkan topik susah nyala karena kata `nyala`.
+
+**Langkah Reproduksi**:
+1. `POST /api/motorcycles/:id/recommendation` dengan `{"complaint":"motor matic saya bergetar"}` atau `{"complaint":"kaki-kaki motor bunyi klotok"}`.
+2. Atau klik contoh "mesin motor cepat panas ..." di halaman Rekomendasi.
+
+**Expected Result**: Topik getaran, suara mesin, dan overheat.
+
+**Actual Result**: Semuanya menjadi `Motor Susah Dinyalakan / Starter Berat`.
+
+**Root Cause**: `getRecommendations` memakai `normalized.includes(keyword)` (substring), dan teks contoh di web memuat keyword milik rule lain.
+
+**Solusi yang Diterapkan**: Keyword harus cocok sebagai kata utuh, dengan imbuhan Indonesia umum (`di-`, `me-`, `ber-`, `ke-`, `-kan`, `-an`, `-nya`, dst.). Urutan prioritas rule tidak berubah. Teks contoh overheat di web diganti menjadi "mesin motor cepat panas dan air radiator mendidih".
+
+**File yang Diubah**:
+- `Project-FullAi/apps/api/src/services/recommendation.service.ts`
+- `Project-FullAi/apps/web/src/pages/RecommendationPage.tsx`
+
+**Regression Test**: `services/recommendation.service.test.ts` (2 test `todo` dicabut) dan `regression.test.ts` → 3 test `BUG-015`
+
+**Commit Hash**: `9e5b801` (api), `48a78d9` (web)
+
+---
+
+### BUG-016 — Dashboard `totalServices` Terpotong Maksimal 5
+- **GitHub Issue**: - (Wave 2 QA)
+- **Category**: API / Data
+- **Severity**: Low
+- **Environment**: Local & Production
+- **Status**: RESOLVED
+
+**Deskripsi Masalah**: `summary.totalServices` pada `GET /api/motorcycles/:id/dashboard` dihitung dari `serviceHistories.length`, padahal relasi tersebut di-query dengan `take: 5`.
+
+**Langkah Reproduksi**: Catat 7 servis untuk satu motor, lalu panggil endpoint dashboard.
+
+**Expected Result**: `totalServices = 7`. **Actual Result**: `totalServices = 5`.
+
+**Root Cause**: Total dihitung dari daftar "recent" yang dibatasi 5.
+
+**Solusi yang Diterapkan**: Menambah `_count: { select: { serviceHistories: true } }` pada query dan memakai nilai tersebut.
+
+**File yang Diubah**:
+- `Project-FullAi/apps/api/src/controllers/dashboard.controller.ts`
+- `Project-FullAi/apps/api/src/controllers/dashboard.controller.test.ts` (ekspektasi bentuk query disesuaikan, test `todo` dicabut)
+
+**Regression Test**: `controllers/dashboard.controller.test.ts` → `reports the total number of services, not just the 5 loaded for the recent list`
+
+**Commit Hash**: `8b60284`
+
+---
+
+### BUG-017 — `GET /motorcycles/:id/services` Mengembalikan 200 untuk Motor yang Tidak Ada
+- **GitHub Issue**: - (Wave 2 QA)
+- **Category**: API / Contract
+- **Severity**: Low
+- **Environment**: Local & Production
+- **Status**: RESOLVED
+
+**Deskripsi Masalah**: Semua endpoint nested lain (mileage, maintenance, health-score, dashboard) menjawab 404 untuk motor yang tidak ada, tetapi endpoint services menjawab `200 []`.
+
+**Langkah Reproduksi**: `curl -i http://localhost:3000/api/motorcycles/999999/services`.
+
+**Expected Result**: 404 `Motor tidak ditemukan`. **Actual Result**: 200 dengan data `[]`.
+
+**Root Cause**: `getServices` langsung memanggil `serviceHistory.findMany` tanpa mengecek motor.
+
+**Solusi yang Diterapkan**: Menambah `motorcycle.findUnique` + 404 sebelum query servis.
+
+**File yang Diubah**: `Project-FullAi/apps/api/src/controllers/service.controller.ts`
+
+**Regression Test**: `controllers/service.controller.test.ts` → `getServices › responds 404 when the motorcycle does not exist` (status `todo` dicabut)
+
+**Commit Hash**: `e3f4f63`
+
+---
+
+### BUG-018 — Edit Riwayat Servis Tidak Menyinkronkan Jadwal Maintenance Terkait
+- **GitHub Issue**: - (Wave 2 QA)
+- **Category**: Data Consistency
+- **Severity**: Medium
+- **Environment**: Local & Production
+- **Status**: RESOLVED
+
+**Deskripsi Masalah**: `POST` servis menyinkronkan jadwal maintenance yang cocok, tetapi `PUT /api/services/:id` tidak. Koreksi km/tanggal servis membuat jadwal tetap memakai nilai lama, sehingga status dan health score salah.
+
+**Langkah Reproduksi**:
+1. Buat jadwal "Ganti Oli", lalu catat servis "Ganti Oli" di 9.000 KM (jadwal tersinkron ke 9.000).
+2. Edit servis tersebut menjadi 11.000 KM.
+3. `GET /api/motorcycles/:id/maintenance` → `lastServiceMileage` masih 9.000.
+
+**Expected Result**: Jadwal ikut menjadi 11.000 KM dan tanggal baru.
+
+**Actual Result**: Jadwal tidak berubah.
+
+**Root Cause**: `updateService` tidak memiliki logika sinkronisasi jadwal.
+
+**Solusi yang Diterapkan**: Setelah update (jika km/tanggal/jenis berubah), jadwal dengan jenis yang cocok diperbarui. Ini hanya berlaku jika jadwal tersebut berasal dari servis ini atau servis ini kini sama/lebih baru (berdasarkan km), sehingga edit servis lama tidak memundurkan jadwal.
+
+**File yang Diubah**: `Project-FullAi/apps/api/src/controllers/service.controller.ts`
+
+**Regression Test**: `controllers/service.controller.test.ts` → `resyncs the matching maintenance schedule when service km and date change` (status `todo` dicabut) dan `regression.test.ts` → `BUG-018: editing an older service does not roll back a schedule synced from a newer one`
+
+**Commit Hash**: `ba9a8d3`
+
+---
+
+### BUG-019 — `z.coerce` Mengubah Input Kosong/`null`/Boolean Menjadi 0 atau Tanggal 1970
+- **GitHub Issue**: - (Wave 2 QA)
+- **Category**: Validation
+- **Severity**: Medium
+- **Environment**: Local & Production
+- **Status**: RESOLVED
+
+**Deskripsi Masalah**: `z.coerce.number()` mengubah `""`/`null`/`false` menjadi `0`, dan `z.coerce.date()` mengubah `false` menjadi `1970-01-01`. Input kosong tersimpan diam-diam sebagai 0 KM atau tanggal 1970.
+
+**Langkah Reproduksi**:
+1. `POST /api/motorcycles` dengan `"currentMileage": null` → lolos validasi sebagai 0.
+2. `POST /api/motorcycles/:id/maintenance` dengan `"lastServiceMileage": ""` → 0.
+3. `POST /api/motorcycles/:id/services` dengan `"mileage": ""` → 0.
+4. `POST /api/motorcycles/:id/mileage` dengan `"recordedAt": false` → 1970-01-01.
+
+**Expected Result**: HTTP 400 validasi gagal. **Actual Result**: Diterima sebagai 0 / 1970.
+
+**Root Cause**: Guard `preprocess` yang sudah ada di `mileage.schema.ts` tidak diterapkan di schema motor (null), servis, maintenance, dan `recordedAt`.
+
+**Solusi yang Diterapkan**: `preprocess` yang sama (`''`/`null`/boolean/array → `NaN`) untuk km motor, km servis (create & update), dan `lastServiceMileage` (create & update). `recordedAt` boolean/array → tanggal tidak valid.
+
+**File yang Diubah**:
+- `Project-FullAi/apps/api/src/schemas/motorcycle.schema.ts`
+- `Project-FullAi/apps/api/src/schemas/mileage.schema.ts`
+- `Project-FullAi/apps/api/src/schemas/service.schema.ts`
+- `Project-FullAi/apps/api/src/schemas/maintenance.schema.ts`
+
+**Regression Test**: 4 test `todo` di `src/schemas/*.schema.test.ts` dicabut, ditambah `regression.test.ts` → 3 test `BUG-019` (schema update, nilai boolean, dan nilai sah seperti 0 tetap diterima)
+
+**Commit Hash**: `9e97f3a`
+
+---
+
+### BUG-020 — Kartu Overdue Dashboard Menampilkan "Terlewat X KM" Padahal Masih Tersisa
+- **GitHub Issue**: - (Wave 2 QA)
+- **Category**: UI / Display
+- **Severity**: Medium
+- **Environment**: Local & Production
+- **Status**: RESOLVED
+
+**Deskripsi Masalah**: Status `OVERDUE` dapat dipicu oleh km **atau** waktu. Kartu dashboard selalu menulis `Terlewat |remainingKm| KM atau |remainingDays| hari`. Jadwal yang telat karena waktu, tetapi km-nya masih tersisa 1.500, ditampilkan sebagai "Terlewat 1.500 KM".
+
+**Langkah Reproduksi**:
+1. Buat jadwal dengan `intervalKm` besar (mis. 5.000), `lastServiceMileage` = km saat ini, `intervalDays` = 30, dan `lastServiceDate` 40 hari lalu.
+2. Buka Dashboard → kartu "Perhatian: Perawatan Melewati Batas".
+
+**Expected Result**: "Terlewat 10 hari". **Actual Result**: "Terlewat 5.000 KM atau 10 hari".
+
+**Root Cause**: `Math.abs()` dipakai pada kedua nilai tanpa memeriksa tanda (positif = masih tersisa).
+
+**Solusi yang Diterapkan**: Hanya batas yang benar-benar terlewati (`<= 0`) yang ditampilkan, digabung dengan "dan".
+
+**File yang Diubah**: `Project-FullAi/apps/web/src/pages/DashboardPage.tsx`
+
+**Regression Test**: Web belum memiliki test runner (dan dilarang menambah library). Verifikasi dilakukan dengan `npm run build` + `npm run lint`. Skenario masuk daftar E2E Wave 3.
+
+**Commit Hash**: `62ba6c0`
+
+---
+
+### BUG-021 — Tanggal Form Memakai Tanggal UTC: Default "Kemarin" dan Riwayat Kilometer "+-500 KM"
+- **GitHub Issue**: - (Wave 2 QA)
+- **Category**: UI / Date Handling
+- **Severity**: Medium
+- **Environment**: Local & Production (pengguna WIB, UTC+7)
+- **Status**: RESOLVED
+
+**Deskripsi Masalah**:
+1. Default input tanggal (`new Date().toISOString().split('T')[0]`) adalah tanggal UTC, sehingga antara 00:00–07:00 WIB terisi tanggal kemarin.
+2. Tanggal yang dipilih dikirim sebagai `new Date('YYYY-MM-DD')`, yaitu 00:00 UTC (07:00 WIB). Catatan km "hari ini" mendapat timestamp lebih awal daripada catatan yang dibuat sebelumnya hari itu (mis. saat motor didaftarkan pukul 10:00 WIB). Riwayat yang diurutkan `recordedAt desc` lalu terbalik, dan kolom "Kenaikan Jarak" menampilkan `+-500 KM`. Pencatatan servis hari ini mengalami hal serupa karena juga membuat MileageRecord.
+
+**Langkah Reproduksi**:
+1. Pukul 10:00 WIB, daftarkan motor dengan 1.000 KM.
+2. Di halaman Kilometer, catat 1.500 KM dengan tanggal hari ini (default).
+3. Tabel riwayat: baris teratas 1.000 KM dengan "+-500 KM", dan 1.500 KM tercatat sebagai "Pencatatan awal".
+
+**Expected Result**: 1.500 KM di atas dengan "+500 KM".
+
+**Actual Result**: Urutan terbalik dan selisih negatif.
+
+**Root Cause**: Konversi tanggal di web memakai UTC, bukan tanggal kalender lokal.
+
+**Solusi yang Diterapkan**: Helper `src/utils/date.ts`: `toDateInputValue()` (tanggal lokal untuk default dan modal edit) dan `dateInputToISOString()` (tanggal hari ini dikirim sebagai waktu sekarang; tanggal lampau tetap seperti sebelumnya). Dipakai di halaman Kilometer, Servis, dan Maintenance.
+
+**File yang Diubah**:
+- `Project-FullAi/apps/web/src/utils/date.ts` (baru)
+- `Project-FullAi/apps/web/src/pages/MileagePage.tsx`
+- `Project-FullAi/apps/web/src/pages/ServicesPage.tsx`
+- `Project-FullAi/apps/web/src/pages/MaintenancePage.tsx`
+
+**Regression Test**: Web belum memiliki test runner. Perilaku dibuktikan dengan skrip `tsx` di `TZ=Asia/Jakarta` (02:00 WIB: lama `2026-11-28`, baru `2026-11-29`; stempel lama 00:00Z < 03:00Z → urutan terbalik). Build dan lint web lulus. Skenario masuk daftar E2E Wave 3.
+
+**Commit Hash**: `d0f5110`
 
 ---
 
