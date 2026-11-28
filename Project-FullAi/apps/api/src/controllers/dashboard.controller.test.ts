@@ -45,6 +45,7 @@ test('loads the latest 5 mileage records and services plus all schedules in stab
       mileageRecords: { orderBy: [{ recordedAt: 'desc' }, { id: 'desc' }], take: 5 },
       serviceHistories: { orderBy: [{ serviceDate: 'desc' }, { id: 'desc' }], take: 5 },
       maintenanceSchedules: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+      _count: { select: { serviceHistories: true } },
     },
   })
 })
@@ -116,7 +117,6 @@ test('forwards a database error to next', async () => {
 
 test(
   'reports the total number of services, not just the 5 loaded for the recent list',
-  { todo: 'BUG: summary.totalServices uses serviceHistories.length, which is capped by take: 5' },
   async () => {
     const allServices = Array.from({ length: 7 }, (_, i) => ({
       id: i + 1,

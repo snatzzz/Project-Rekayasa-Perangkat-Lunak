@@ -26,6 +26,8 @@ export async function getDashboardData(req: Request, res: Response, next: NextFu
         maintenanceSchedules: {
           orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
         },
+        // serviceHistories above is capped at 5, so the total must be counted separately
+        _count: { select: { serviceHistories: true } },
       },
     })
 
@@ -68,7 +70,7 @@ export async function getDashboardData(req: Request, res: Response, next: NextFu
         overdueCount: healthScore.details.overdueCount,
         dueCount: healthScore.details.dueCount,
         upcomingCount: healthScore.details.upcomingCount,
-        totalServices: motorcycle.serviceHistories.length,
+        totalServices: motorcycle._count?.serviceHistories ?? motorcycle.serviceHistories.length,
       },
       closestMaintenance: upcomingOrDue.slice(0, 3),
       overdueMaintenance: overdueItems,
