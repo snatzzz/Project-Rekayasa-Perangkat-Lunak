@@ -34,6 +34,18 @@ export function errorHandler(
     }
   }
 
+  // express.json() rejects malformed / oversized bodies with a 4xx `status` (body-parser http-errors)
+  const clientStatus = (err as { status?: unknown } | null)?.status
+  if (typeof clientStatus === 'number' && clientStatus >= 400 && clientStatus < 500) {
+    sendError(
+      res,
+      clientStatus === 413 ? 'Ukuran body request terlalu besar' : 'Format body request tidak valid',
+      null,
+      clientStatus
+    )
+    return
+  }
+
   // Safely report error details to diagnose serverless deployment issues without leaking credentials
   const isDev = process.env.NODE_ENV !== 'production'
   let message: string = '';

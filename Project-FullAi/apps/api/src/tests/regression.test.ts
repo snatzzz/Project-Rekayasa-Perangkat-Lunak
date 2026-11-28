@@ -40,3 +40,29 @@ test('BUG-012: unknown route returns JSON 404 in the standard response envelope'
   assert.equal(body.success, false)
   assert.equal(body.message, 'Endpoint tidak ditemukan')
 })
+
+// BUG-013: body-parser errors (malformed JSON, oversized body) were reported as HTTP 500
+test('BUG-013: malformed JSON body is rejected with 400, not 500', async () => {
+  const res = await fetch(`${baseUrl}/api/motorcycles`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{"brand":',
+  })
+
+  assert.equal(res.status, 400)
+  const body = await res.json()
+  assert.deepEqual(body, { success: false, message: 'Format body request tidak valid', error: null })
+})
+
+test('BUG-013: body larger than the 1mb limit is rejected with 413, not 500', async () => {
+  const res = await fetch(`${baseUrl}/api/motorcycles/1/recommendation`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ complaint: 'a'.repeat(1_100_000) }),
+  })
+
+  assert.equal(res.status, 413)
+  const body = await res.json()
+  assert.equal(body.success, false)
+  assert.equal(body.message, 'Ukuran body request terlalu besar')
+})
