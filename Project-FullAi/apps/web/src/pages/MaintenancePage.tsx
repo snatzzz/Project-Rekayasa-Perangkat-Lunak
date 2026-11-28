@@ -7,6 +7,7 @@ import { Badge } from '../components/Badge.js'
 import { Modal } from '../components/Modal.js'
 import { TableSkeleton } from '../components/Skeleton.js'
 import { EmptyState } from '../components/EmptyState.js'
+import { dateInputToISOString, toDateInputValue } from '../utils/date.js'
 
 export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOpenAdd?: () => void }> = ({
   initialOpenAdd,
@@ -27,9 +28,7 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
   const [intervalKm, setIntervalKm] = useState<number>(2000)
   const [intervalDays, setIntervalDays] = useState<number>(60)
   const [lastServiceMileage, setLastServiceMileage] = useState<number>(0)
-  const [lastServiceDate, setLastServiceDate] = useState<string>(
-    new Date().toISOString().split('T')[0] ?? ''
-  )
+  const [lastServiceDate, setLastServiceDate] = useState<string>(toDateInputValue())
   const [formError, setFormError] = useState<string | null>(null)
 
   const loadMaintenance = useCallback(async () => {
@@ -61,7 +60,7 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
     setIntervalKm(2000)
     setIntervalDays(60)
     setLastServiceMileage(activeMotorcycle?.currentMileage ?? 0)
-    setLastServiceDate(new Date().toISOString().split('T')[0] ?? '')
+    setLastServiceDate(toDateInputValue())
     setFormError(null)
     setIsAddModalOpen(true)
   }
@@ -72,7 +71,7 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
     setIntervalKm(item.intervalKm)
     setIntervalDays(item.intervalDays)
     setLastServiceMileage(item.lastServiceMileage)
-    setLastServiceDate(new Date(item.lastServiceDate).toISOString().split('T')[0] ?? '')
+    setLastServiceDate(toDateInputValue(new Date(item.lastServiceDate)))
     setFormError(null)
   }
 
@@ -92,7 +91,7 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
         intervalKm: Number(intervalKm),
         intervalDays: Number(intervalDays),
         lastServiceMileage: Number(lastServiceMileage),
-        lastServiceDate: new Date(lastServiceDate).toISOString(),
+        lastServiceDate: dateInputToISOString(lastServiceDate),
       })
 
       showToast('Jadwal maintenance baru berhasil ditambahkan!')
@@ -122,7 +121,7 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
         intervalKm: Number(intervalKm),
         intervalDays: Number(intervalDays),
         lastServiceMileage: Number(lastServiceMileage),
-        lastServiceDate: new Date(lastServiceDate).toISOString(),
+        lastServiceDate: dateInputToISOString(lastServiceDate),
       })
 
       showToast('Jadwal maintenance berhasil diperbarui!')

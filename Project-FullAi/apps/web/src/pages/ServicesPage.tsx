@@ -6,6 +6,7 @@ import type { ServiceHistory } from '../types/index.js'
 import { Modal } from '../components/Modal.js'
 import { TableSkeleton } from '../components/Skeleton.js'
 import { EmptyState } from '../components/EmptyState.js'
+import { dateInputToISOString, toDateInputValue } from '../utils/date.js'
 
 export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOpenAdd?: () => void }> = ({
   initialOpenAdd,
@@ -23,7 +24,7 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
 
   // Form states
   const [serviceType, setServiceType] = useState('')
-  const [serviceDate, setServiceDate] = useState(new Date().toISOString().split('T')[0] ?? '')
+  const [serviceDate, setServiceDate] = useState(toDateInputValue())
   const [mileage, setMileage] = useState<number>(0)
   const [cost, setCost] = useState<number>(0)
   const [notes, setNotes] = useState('')
@@ -55,7 +56,7 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
 
   const openAddModal = () => {
     setServiceType('')
-    setServiceDate(new Date().toISOString().split('T')[0] ?? '')
+    setServiceDate(toDateInputValue())
     setMileage(activeMotorcycle?.currentMileage ?? 0)
     setCost(0)
     setNotes('')
@@ -66,7 +67,7 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
   const openEditModal = (svc: ServiceHistory) => {
     setEditingService(svc)
     setServiceType(svc.serviceType)
-    setServiceDate(new Date(svc.serviceDate).toISOString().split('T')[0] ?? '')
+    setServiceDate(toDateInputValue(new Date(svc.serviceDate)))
     setMileage(svc.mileage)
     setCost(svc.cost)
     setNotes(svc.notes || '')
@@ -86,7 +87,7 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
       setFormError(null)
       const res = await api.createService(activeMotorcycle.id, {
         serviceType: serviceType.trim(),
-        serviceDate: new Date(serviceDate).toISOString(),
+        serviceDate: dateInputToISOString(serviceDate),
         mileage: Number(mileage),
         cost: Number(cost),
         notes: notes.trim() || undefined,
@@ -123,7 +124,7 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
       setFormError(null)
       await api.updateService(editingService.id, {
         serviceType: serviceType.trim(),
-        serviceDate: new Date(serviceDate).toISOString(),
+        serviceDate: dateInputToISOString(serviceDate),
         mileage: Number(mileage),
         cost: Number(cost),
         notes: notes.trim() || null,

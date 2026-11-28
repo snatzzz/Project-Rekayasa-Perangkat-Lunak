@@ -5,6 +5,7 @@ import { api } from '../services/api.js'
 import type { MileageRecord } from '../types/index.js'
 import { TableSkeleton } from '../components/Skeleton.js'
 import { EmptyState } from '../components/EmptyState.js'
+import { dateInputToISOString, toDateInputValue } from '../utils/date.js'
 
 export const MileagePage: React.FC = () => {
   const { activeMotorcycle, refreshMotorcycles, showToast } = useMotorcycle()
@@ -14,9 +15,7 @@ export const MileagePage: React.FC = () => {
 
   // Form state
   const [newMileage, setNewMileage] = useState<number | ''>('')
-  const [recordedDate, setRecordedDate] = useState<string>(
-    new Date().toISOString().split('T')[0] ?? ''
-  )
+  const [recordedDate, setRecordedDate] = useState<string>(toDateInputValue())
   const [formError, setFormError] = useState<string | null>(null)
 
   const loadMileage = useCallback(async () => {
@@ -58,7 +57,7 @@ export const MileagePage: React.FC = () => {
       setFormError(null)
       await api.addMileageRecord(activeMotorcycle.id, {
         mileage: val,
-        recordedAt: recordedDate ? new Date(recordedDate).toISOString() : undefined,
+        recordedAt: recordedDate ? dateInputToISOString(recordedDate) : undefined,
       })
 
       showToast(`Kilometer berhasil diperbarui ke ${val.toLocaleString()} KM!`)
