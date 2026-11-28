@@ -13,6 +13,7 @@ process.env.NODE_ENV = 'production'
 process.env.VERCEL = '1' // keeps server.ts from calling app.listen() on import
 
 const { default: app } = await import('../server.js')
+const { getRecommendations } = await import('../services/recommendation.service.js')
 
 let server: Server
 let baseUrl = ''
@@ -65,4 +66,36 @@ test('BUG-013: body larger than the 1mb limit is rejected with 413, not 500', as
   const body = await res.json()
   assert.equal(body.success, false)
   assert.equal(body.message, 'Ukuran body request terlalu besar')
+})
+
+// BUG-015: substring keyword matching sent complaints to the wrong rule
+// ("matic" -> "mati", and the web quick sample for overheating -> hard_start via "nyala")
+test('BUG-015: every quick-sample complaint offered by the web UI maps to its own topic', () => {
+  const samples: Array<[string, string]> = [
+    ['motor susah dinyalakan saat pagi', 'Motor Susah Dinyalakan / Starter Berat'],
+    ['motor bergetar dan gredek di rpm rendah', 'Motor Bergetar / Gredek di Kecepatan Rendah'],
+    ['rem terasa kurang pakem dan berdecit', 'Rem Kurang Pakem / Berdecit'],
+    ['tarikan motor terasa berat dan loyo', 'Tarikan Berat / Tenaga Ngempos'],
+    ['suara mesin kasar dan ngelitik', 'Suara Mesin Kasar / Berisik / Ngelitik'],
+    ['stang kemudi oleng dan tidak stabil', 'Stang Kemudi Oleng / Tidak Stabil'],
+    ['mesin motor cepat panas dan air radiator mendidih', 'Mesin Cepat Panas / Indikator Overheat Menyala'],
+  ]
+
+  for (const [complaint, topic] of samples) {
+    assert.equal(getRecommendations(complaint).matchedTopic, topic, complaint)
+  }
+})
+
+test('BUG-015: "motor matic cepat panas" is an overheating complaint, not hard_start', () => {
+  assert.equal(
+    getRecommendations('motor matic cepat panas').matchedTopic,
+    'Mesin Cepat Panas / Indikator Overheat Menyala'
+  )
+})
+
+test('BUG-015: whole-word matching still accepts affixed and suffixed forms', () => {
+  assert.equal(getRecommendations('mesinnya kepanasan').matchedTopic, 'Mesin Cepat Panas / Indikator Overheat Menyala')
+  assert.equal(getRecommendations('motor overheating').matchedTopic, 'Mesin Cepat Panas / Indikator Overheat Menyala')
+  assert.equal(getRecommendations('susah menyalakan mesin').matchedTopic, 'Motor Susah Dinyalakan / Starter Berat')
+  assert.equal(getRecommendations('remnya tidak pakem').matchedTopic, 'Rem Kurang Pakem / Berdecit')
 })

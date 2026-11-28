@@ -101,11 +101,19 @@ export interface RecommendationResponse {
   disclaimer: string
 }
 
+// A keyword must be a whole word, optionally wrapped in common Indonesian affixes
+// (di-nyala-kan, ber-getar, ke-panas-an, rem-nya). Plain substring matching made
+// "matic" hit "mati" and "kaki" hit "aki".
+function matchesKeyword(words: string[], keyword: string): boolean {
+  const pattern = new RegExp(`^(?:di|me|men|meng|ber|ter|ke|pe|pen|peng|nge)?${keyword}(?:kan|an|nya|in|i|ing)*$`)
+  return words.some((word) => pattern.test(word))
+}
+
 export function getRecommendations(complaint: string): RecommendationResponse {
-  const normalized = complaint.toLowerCase()
+  const words = complaint.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
 
   for (const rule of RULES) {
-    const isMatched = rule.keywords.some((keyword) => normalized.includes(keyword))
+    const isMatched = rule.keywords.some((keyword) => matchesKeyword(words, keyword))
     if (isMatched) {
       return {
         isRecognized: true,

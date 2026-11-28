@@ -160,9 +160,6 @@ test('returns the fallback for a whitespace-only complaint', () => {
 
 test(
   'does not match hard_start when "mati" only appears inside "matic"',
-  {
-    todo: 'BUG: substring keyword match - "matic" contains "mati", so vibration complaints on automatic bikes are misclassified as hard_start',
-  },
   () => {
     const result = getRecommendations('motor matic saya bergetar')
 
@@ -172,9 +169,6 @@ test(
 
 test(
   'does not match hard_start when "aki" only appears inside "kaki-kaki"',
-  {
-    todo: 'BUG: substring keyword match - "kaki-kaki" contains "aki", so suspension noise is misclassified as hard_start',
-  },
   () => {
     const result = getRecommendations('kaki-kaki motor bunyi klotok')
 
