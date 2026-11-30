@@ -20,7 +20,7 @@ const { createMileageSchema } = await import('../schemas/mileage.schema.js')
 const { createServiceSchema, updateServiceSchema } = await import('../schemas/service.schema.js')
 const { createMaintenanceSchema, updateMaintenanceSchema } = await import('../schemas/maintenance.schema.js')
 const { invoke, stubPrisma, restorePrisma, daysAgo, makeMotorcycle, makeSchedule } = await import(
-  '../controllers/testHelpers.js'
+  './helpers/testHelpers.js'
 )
 
 let server: Server

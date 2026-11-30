@@ -1,7 +1,7 @@
 import './testEnv.js'
 import { mock } from 'node:test'
 import type { Request, Response, NextFunction } from 'express'
-import prisma from '../utils/prisma.js'
+import prisma from '../../utils/prisma.js'
 
 // Prisma 5 model delegates are proxies without own property descriptors, so
 // `mock.method(prisma.motorcycle, 'findUnique')` throws. Assigning a mock.fn

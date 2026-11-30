@@ -1,4 +1,4 @@
-import { invoke, makeMotorcycle, restorePrisma, stubPrisma } from './testHelpers.js'
+import { invoke, makeMotorcycle, restorePrisma, stubPrisma } from '../tests/helpers/testHelpers.js'
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 

@@ -1,4 +1,4 @@
-import { daysAgo, daysAhead, invoke, makeMotorcycle, makeSchedule, restorePrisma, stubPrisma } from './testHelpers.js'
+import { daysAgo, daysAhead, invoke, makeMotorcycle, makeSchedule, restorePrisma, stubPrisma } from '../tests/helpers/testHelpers.js'
 import assert from 'node:assert/strict'
 import { afterEach, describe, test } from 'node:test'
 import { ZodError } from 'zod'
