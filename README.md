@@ -48,46 +48,35 @@ Link Website : https://smart-motorcycle-web.vercel.app/
 
 ```
 Project-Rekayasa-Perangkat-Lunak/
-├── Project-FullAi/
-│   ├── docker-compose.yml          # Konfigurasi container MySQL 8.0
-│   ├── apps/
-│   │   ├── api/                    # Backend Express + Prisma
-│   │   │   ├── prisma/
-│   │   │   │   ├── schema.prisma   # Skema 4 tabel database MySQL
-│   │   │   │   └── seed.ts         # Script demo seed data
-│   │   │   ├── src/
-│   │   │   │   ├── controllers/    # Handler request API
-│   │   │   │   ├── middleware/     # Centralized error handler
-│   │   │   │   ├── routes/         # Express router endpoints
-│   │   │   │   ├── schemas/        # Zod input validation
-│   │   │   │   ├── services/       # Business logic (Health Score, Calculation, Rules)
-│   │   │   │   ├── utils/          # Prisma client & response envelope
-│   │   │   │   └── server.ts       # Entry point Express API
-│   │   │   ├── .env.example
-│   │   │   ├── package.json
-│   │   │   └── tsconfig.json
-│   │   │
-│   │   └── web/                    # Frontend React + Vite + Tailwind
-│   │       ├── index.html          # File index tepat di apps/web/index.html
-│   │       ├── src/
-│   │       │   ├── components/     # Navbar, Sidebar, Modal, Badge, Toast, Skeleton, EmptyState
-│   │       │   ├── context/        # MotorcycleContext state motor aktif
-│   │       │   ├── pages/          # 6 Halaman utama aplikasi
-│   │       │   │   ├── DashboardPage.tsx
-│   │       │   │   ├── MotorcyclesPage.tsx
-│   │       │   │   ├── MileagePage.tsx
-│   │       │   │   ├── ServicesPage.tsx
-│   │       │   │   ├── MaintenancePage.tsx
-│   │       │   │   └── RecommendationPage.tsx
-│   │       │   ├── services/       # API client fetcher
-│   │       │   ├── types/          # Shared TypeScript interfaces
-│   │       │   ├── App.tsx         # Main layout & subpage switcher
-│   │       │   ├── main.tsx
-│   │       │   └── index.css       # Tailwind v4 styles & keyframe animations
-│   │       ├── package.json
-│   │       └── vite.config.ts
-└── README.md
+├── .github/workflows/p11.yml       # CI/CD: test → build → deploy Preview
+├── ARCHITECTURE.md                 # Penjelasan arsitektur & alasan struktur folder
+├── issues.md / P11_REPORT.md       # Laporan bug & tugas P11
+└── Project-FullAi/
+    ├── docker-compose.yml          # MySQL lokal
+    ├── apps/
+    │   ├── api/                    # Backend Express + Prisma
+    │   │   ├── prisma/             # schema.prisma, migrations, seed.ts
+    │   │   └── src/
+    │   │       ├── routes/         # URL → controller
+    │   │       ├── controllers/    # Alur request (+ *.test.ts)
+    │   │       ├── schemas/        # Validasi Zod (+ *.test.ts)
+    │   │       ├── services/       # Logika bisnis murni: Health Score, status, rekomendasi
+    │   │       ├── middleware/     # Error handler & 404 terpusat
+    │   │       ├── utils/          # Prisma client & format respons
+    │   │       ├── tests/          # Helper test & test regresi
+    │   │       └── server.ts       # Entry point Express
+    │   └── web/                    # Frontend React + Vite + Tailwind
+    │       └── src/
+    │           ├── pages/          # 6 halaman = 6 menu fitur
+    │           ├── components/     # UI yang dipakai ulang
+    │           ├── context/        # Motor aktif
+    │           ├── services/       # API client (satu pintu ke backend)
+    │           ├── types/ utils/
+    │           └── App.tsx
+    └── docs/                       # guides/, tugas/, demo/, p11/evidence/
 ```
+
+Penjelasan lengkap dan alasan setiap folder: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ---
 
