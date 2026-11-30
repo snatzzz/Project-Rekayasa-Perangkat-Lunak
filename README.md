@@ -50,7 +50,7 @@ Link Website : https://smart-motorcycle-web.vercel.app/
 Project-Rekayasa-Perangkat-Lunak/
 ├── .github/workflows/p11.yml       # CI/CD: test → build → deploy Preview
 ├── ARCHITECTURE.md                 # Penjelasan arsitektur & alasan struktur folder
-├── issues.md / P11_REPORT.md       # Laporan bug & tugas P11
+├── issues.md, P11_REPORT.md, P12_REPORT.md  # Laporan bug & tugas
 └── Project-FullAi/
     ├── docker-compose.yml          # MySQL lokal
     ├── apps/

@@ -34,6 +34,7 @@ Project-Rekayasa-Perangkat-Lunak/
 ├── README.md                   # Ringkasan proyek
 ├── SPESIFIKASI.md              # Rancangan awal (arsitektur, schema DB, endpoint)
 ├── P11_REPORT.md               # Laporan tugas P11
+├── P12_REPORT.md               # Laporan tugas P12 (arsitektur folder)
 ├── issues.md                   # Daftar bug, root cause, dan perbaikan
 ├── docs/P11_TEST_PLAN.md       # Rencana unit test P11
 └── Project-FullAi/             # Semua kode aplikasi
@@ -46,7 +47,8 @@ Project-Rekayasa-Perangkat-Lunak/
         ├── guides/             # Panduan operasional: HowToRun, TROUBLESHOOTING, SECURITY_REVIEW
         ├── tugas/              # Artefak tugas dosen: TUGASP5, PENYEMPURNAAN_MVP, checklist_mvp
         ├── demo/               # Rekaman demo (DEMO.mp4, DEMO_tmp.mp4)
-        └── p11/evidence/       # Bukti P11: screenshot CI, hasil E2E
+        ├── p11/evidence/       # Bukti P11: screenshot CI, hasil E2E
+        └── p12/evidence/       # Bukti P12: screenshot branch V1.2 & main
 ```
 
 **Alasan:**
