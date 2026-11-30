@@ -31,24 +31,37 @@ Pastikan perangkat Anda telah terpasang:
 
 ### 3. Struktur Direktori Proyek
 
-```text
-Project-Rekayasa-Perangkat-Lunak/
-├── Project-FullAi/
-│   ├── docker-compose.yml          # Konfigurasi container database MySQL
-│   ├── HowToRun.md                 # Panduan ini
-│   ├── checklist_mvp.md            # Matriks verifikasi & hasil pengujian MVP
-│   ├── DEMO_SCRIPT.md              # Skenario & narasi perekaman demonstrasi
-│   ├── apps/
-│   │   ├── api/                    # Backend REST API (Node.js, Express, Prisma)
-│   │   │   ├── prisma/             # Schema database & migrasi Prisma
-│   │   │   ├── src/                # Controllers, Routes, Schemas, Services
-│   │   │   ├── package.json
-│   │   │   └── .env.example
-│   │   └── web/                    # Frontend SPA (React, Vite, Tailwind CSS)
-│   │       ├── src/                # Pages, Components, Context, Services
-│   │       ├── package.json
-│   │       └── vite.config.ts
 ```
+Project-Rekayasa-Perangkat-Lunak/
+├── .github/workflows/p11.yml       # CI/CD: test → build → deploy Preview
+├── ARCHITECTURE.md                 # Penjelasan arsitektur & alasan struktur folder
+├── issues.md / P11_REPORT.md       # Laporan bug & tugas P11
+└── Project-FullAi/
+    ├── docker-compose.yml          # MySQL lokal
+    ├── apps/
+    │   ├── api/                    # Backend Express + Prisma
+    │   │   ├── prisma/             # schema.prisma, migrations, seed.ts
+    │   │   └── src/
+    │   │       ├── routes/         # URL → controller
+    │   │       ├── controllers/    # Alur request (+ *.test.ts)
+    │   │       ├── schemas/        # Validasi Zod (+ *.test.ts)
+    │   │       ├── services/       # Logika bisnis murni: Health Score, status, rekomendasi
+    │   │       ├── middleware/     # Error handler & 404 terpusat
+    │   │       ├── utils/          # Prisma client & format respons
+    │   │       ├── tests/          # Helper test & test regresi
+    │   │       └── server.ts       # Entry point Express
+    │   └── web/                    # Frontend React + Vite + Tailwind
+    │       └── src/
+    │           ├── pages/          # 6 halaman = 6 menu fitur
+    │           ├── components/     # UI yang dipakai ulang
+    │           ├── context/        # Motor aktif
+    │           ├── services/       # API client (satu pintu ke backend)
+    │           ├── types/ utils/
+    │           └── App.tsx
+    └── docs/                       # guides/, tugas/, demo/, p11/evidence/
+```
+
+Penjelasan lengkap dan alasan setiap folder: [ARCHITECTURE.md](../../../ARCHITECTURE.md).
 
 ---
 
@@ -190,5 +203,5 @@ Buka peramban di `http://localhost:5173`:
 - **Koneksi Database Gagal**:
   Jalankan `docker ps` untuk memastikan container MySQL aktif. Jika berhenti, jalankan kembali dengan `docker compose up -d`.
 - **File Konfigurasi & Bukti Verifikasi**:
-  - Matriks pengujian lengkap: [checklist_mvp.md](./checklist_mvp.md)
+  - Matriks pengujian lengkap: [checklist_mvp.md](../tugas/checklist_mvp.md)
   - Naskah perekaman video: [DEMO_SCRIPT.md](./DEMO_SCRIPT.md)

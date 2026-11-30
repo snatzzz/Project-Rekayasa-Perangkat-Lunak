@@ -238,7 +238,8 @@ Jalankan perintah verifikasi build untuk memastikan integritas kode:
 
 ## 13. Referensi Dokumentasi Lainnya
 
-- [Panduan Troubleshooting & Log Aman](TROUBLESHOOTING.md)
-- [Laporan Keamanan & Audit Dependensi](SECURITY_REVIEW.md)
-- [Daftar Periksa Kelengkapan MVP](checklist_mvp.md)
+- [Panduan Troubleshooting & Log Aman](docs/guides/TROUBLESHOOTING.md)
+- [Laporan Keamanan & Audit Dependensi](docs/guides/SECURITY_REVIEW.md)
+- [Daftar Periksa Kelengkapan MVP](docs/tugas/checklist_mvp.md)
+- [Arsitektur Kode & Alasan Struktur Folder](../ARCHITECTURE.md)
 - [Naskah Panduan Presentasi Demo](DEMO_SCRIPT.md)
