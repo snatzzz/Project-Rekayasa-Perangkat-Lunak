@@ -7,8 +7,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const WEB = 'https://smart-motorcycle-7akjcmajp-san-19a3.vercel.app'
-const API = 'https://smart-motorcycle-du434278w-san-19a3.vercel.app/api'
+const WEB = process.env.PREVIEW_WEB || 'https://smart-motorcycle-7akjcmajp-san-19a3.vercel.app'
+const API = process.env.PREVIEW_API || 'https://smart-motorcycle-du434278w-san-19a3.vercel.app/api'
 const API_HOST = new URL(API).hostname
 const WEB_HOST = new URL(WEB).hostname
 const PROD_API_HOST = 'smart-motorcycle-api.vercel.app' // fallback default di api.ts (production) - DILARANG disentuh
