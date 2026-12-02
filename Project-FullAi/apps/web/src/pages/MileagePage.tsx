@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { Gauge, Plus, Calendar, TrendingUp } from 'lucide-react'
 import { useMotorcycle } from '../context/MotorcycleContext.js'
 import { api } from '../services/api.js'
@@ -19,21 +19,30 @@ export const MileagePage: React.FC = () => {
   const [recordedDate, setRecordedDate] = useState<string>(toDateInputValue())
   const [formError, setFormError] = useState<string | null>(null)
 
+  const reqRef = useRef(0)
+
   const loadMileage = useCallback(async () => {
-    if (!activeMotorcycle) return
+    const motorcycleId = activeMotorcycle?.id
+    if (motorcycleId === undefined) return
+    const reqId = ++reqRef.current
     try {
       setLoading(true)
-      const res = await api.getMileageRecords(activeMotorcycle.id)
+      const res = await api.getMileageRecords(motorcycleId)
+      if (reqId !== reqRef.current) return
       setRecords(res.records)
     } catch (err) {
+      if (reqId !== reqRef.current) return
       showToast(err instanceof Error ? err.message : 'Gagal memuat data kilometer', 'error')
     } finally {
-      setLoading(false)
+      if (reqId === reqRef.current) setLoading(false)
     }
-  }, [activeMotorcycle, showToast])
+  }, [activeMotorcycle?.id, showToast])
 
   useEffect(() => {
     loadMileage()
+    return () => {
+      reqRef.current++
+    }
   }, [loadMileage])
 
   const handleAddMileage = async (e: React.FormEvent) => {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react'
+import React, { useEffect, useState, useCallback, useRef } from 'react'
 import {
   Gauge,
   HeartPulse,
@@ -38,26 +38,35 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)
 
+  const reqRef = useRef(0)
+
   const loadDashboard = useCallback(async () => {
-    if (!activeMotorcycle) {
+    const motorcycleId = activeMotorcycle?.id
+    if (motorcycleId === undefined) {
       setData(null)
       setLoading(false)
       return
     }
+    const reqId = ++reqRef.current
     try {
       setLoading(true)
       setError(null)
-      const res = await api.getDashboardData(activeMotorcycle.id)
+      const res = await api.getDashboardData(motorcycleId)
+      if (reqId !== reqRef.current) return
       setData(res)
     } catch (err) {
+      if (reqId !== reqRef.current) return
       setError(err instanceof Error ? err.message : 'Gagal memuat dashboard')
     } finally {
-      setLoading(false)
+      if (reqId === reqRef.current) setLoading(false)
     }
-  }, [activeMotorcycle])
+  }, [activeMotorcycle?.id])
 
   useEffect(() => {
     loadDashboard()
+    return () => {
+      reqRef.current++
+    }
   }, [loadDashboard])
 
   if (!activeMotorcycle) {

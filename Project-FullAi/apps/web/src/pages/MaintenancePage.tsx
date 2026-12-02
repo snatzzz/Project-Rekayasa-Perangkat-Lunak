@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { Wrench, Plus, Edit, Trash2, Clock, Gauge, AlertCircle } from 'lucide-react'
 import { useMotorcycle } from '../context/MotorcycleContext.js'
 import { api } from '../services/api.js'
@@ -32,21 +32,30 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
   const [lastServiceDate, setLastServiceDate] = useState<string>(toDateInputValue())
   const [formError, setFormError] = useState<string | null>(null)
 
+  const reqRef = useRef(0)
+
   const loadMaintenance = useCallback(async () => {
-    if (!activeMotorcycle) return
+    const motorcycleId = activeMotorcycle?.id
+    if (motorcycleId === undefined) return
+    const reqId = ++reqRef.current
     try {
       setLoading(true)
-      const res = await api.getMaintenanceSchedules(activeMotorcycle.id)
+      const res = await api.getMaintenanceSchedules(motorcycleId)
+      if (reqId !== reqRef.current) return
       setSchedules(res.schedules)
     } catch (err) {
+      if (reqId !== reqRef.current) return
       showToast(err instanceof Error ? err.message : 'Gagal memuat jadwal maintenance', 'error')
     } finally {
-      setLoading(false)
+      if (reqId === reqRef.current) setLoading(false)
     }
-  }, [activeMotorcycle, showToast])
+  }, [activeMotorcycle?.id, showToast])
 
   useEffect(() => {
     loadMaintenance()
+    return () => {
+      reqRef.current++
+    }
   }, [loadMaintenance])
 
   useEffect(() => {
