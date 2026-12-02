@@ -89,6 +89,7 @@ export const RecommendationPage: React.FC = () => {
         <div className="relative">
           <textarea
             rows={3}
+            maxLength={500}
             placeholder="Contoh: motor susah dinyalakan saat pagi hari, atau motor bergetar saat tarikan awal..."
             value={complaint}
             onChange={(e) => setComplaint(e.target.value)}

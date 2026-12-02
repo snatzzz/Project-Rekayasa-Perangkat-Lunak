@@ -163,11 +163,11 @@ export const MotorcyclesPage: React.FC = () => {
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-3">
-                    <div>
-                      <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <div className="min-w-0">
+                      <span className="block text-xs font-bold uppercase tracking-wider text-slate-400 break-words">
                         {m.brand}
                       </span>
-                      <h3 className="text-xl font-black text-white">{m.model}</h3>
+                      <h3 className="text-xl font-black text-white break-words">{m.model}</h3>
                     </div>
                     {isActive ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
@@ -252,6 +252,7 @@ export const MotorcyclesPage: React.FC = () => {
             </label>
             <input
               type="text"
+              maxLength={191}
               placeholder="Contoh: Honda, Yamaha, Suzuki, Kawasaki"
               value={brand}
               onChange={(e) => setBrand(e.target.value)}
@@ -266,6 +267,7 @@ export const MotorcyclesPage: React.FC = () => {
             </label>
             <input
               type="text"
+              maxLength={191}
               placeholder="Contoh: Vario 160, NMAX 155, Aerox, Beat"
               value={model}
               onChange={(e) => setModel(e.target.value)}
@@ -343,6 +345,7 @@ export const MotorcyclesPage: React.FC = () => {
             </label>
             <input
               type="text"
+              maxLength={191}
               value={brand}
               onChange={(e) => setBrand(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
@@ -356,6 +359,7 @@ export const MotorcyclesPage: React.FC = () => {
             </label>
             <input
               type="text"
+              maxLength={191}
               value={model}
               onChange={(e) => setModel(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"

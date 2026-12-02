@@ -256,7 +256,7 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
               <tbody className="divide-y divide-slate-800/60 text-sm">
                 {services.map((svc) => (
                   <tr key={svc.id} className="hover:bg-slate-850/50 transition-colors">
-                    <td className="py-3.5 px-4 font-bold text-white">
+                    <td className="py-3.5 px-4 font-bold text-white max-w-xs break-words">
                       {svc.serviceType}
                     </td>
                     <td className="py-3.5 px-4 text-slate-300">
@@ -320,6 +320,7 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
             </label>
             <input
               type="text"
+              maxLength={191}
               placeholder="Contoh: Ganti Oli Mesin, Servis CVT, Ganti Busi"
               value={serviceType}
               onChange={(e) => setServiceType(e.target.value)}
@@ -426,6 +427,7 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
             </label>
             <input
               type="text"
+              maxLength={191}
               value={serviceType}
               onChange={(e) => setServiceType(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"

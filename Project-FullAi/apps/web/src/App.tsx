@@ -132,6 +132,7 @@ const MainContent: React.FC = () => {
             </label>
             <input
               type="text"
+              maxLength={191}
               placeholder="Contoh: Honda, Yamaha, Suzuki, Kawasaki"
               value={brand}
               onChange={(e) => setBrand(e.target.value)}
@@ -146,6 +147,7 @@ const MainContent: React.FC = () => {
             </label>
             <input
               type="text"
+              maxLength={191}
               placeholder="Contoh: Vario 160, NMAX 155, Aerox, Beat"
               value={model}
               onChange={(e) => setModel(e.target.value)}
