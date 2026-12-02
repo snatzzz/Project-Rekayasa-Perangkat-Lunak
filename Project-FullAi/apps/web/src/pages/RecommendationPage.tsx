@@ -5,6 +5,7 @@ import { api } from '../services/api.js'
 import type { RecommendationResult } from '../types/index.js'
 import { Badge } from '../components/Badge.js'
 import { EmptyState } from '../components/EmptyState.js'
+import { MotorcycleListGate } from '../components/MotorcycleListGate.js'
 
 export const RecommendationPage: React.FC = () => {
   const { activeMotorcycle, showToast } = useMotorcycle()
@@ -47,10 +48,14 @@ export const RecommendationPage: React.FC = () => {
 
   if (!activeMotorcycle) {
     return (
-      <EmptyState
-        icon={<HelpCircle className="w-8 h-8" />}
-        title="Pilih Motor Terlebih Dahulu"
-        description="Silakan pilih motor aktif untuk berkonsultasi mengenai keluhan kendaraan."
+      <MotorcycleListGate
+        empty={
+          <EmptyState
+          icon={<HelpCircle className="w-8 h-8" />}
+          title="Pilih Motor Terlebih Dahulu"
+          description="Silakan pilih motor aktif untuk berkonsultasi mengenai keluhan kendaraan."
+        />
+        }
       />
     )
   }

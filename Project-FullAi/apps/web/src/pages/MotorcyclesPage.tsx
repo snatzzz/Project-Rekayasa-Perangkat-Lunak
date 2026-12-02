@@ -5,6 +5,7 @@ import { api } from '../services/api.js'
 import type { Motorcycle } from '../types/index.js'
 import { Modal } from '../components/Modal.js'
 import { EmptyState } from '../components/EmptyState.js'
+import { MotorcycleListGate } from '../components/MotorcycleListGate.js'
 
 export const MotorcyclesPage: React.FC = () => {
   const {
@@ -135,12 +136,16 @@ export const MotorcyclesPage: React.FC = () => {
 
       {/* Motorcycle Cards Grid */}
       {motorcycles.length === 0 ? (
-        <EmptyState
-          icon={<Bike className="w-8 h-8" />}
-          title="Belum Ada Motor Terdaftar"
-          description="Tambahkan motor pertama Anda untuk mulai memantau odometer, riwayat servis, dan jadwal perawatannya."
-          actionLabel="Tambah Motor Sekarang"
-          onAction={openAddModal}
+        <MotorcycleListGate
+          empty={
+            <EmptyState
+            icon={<Bike className="w-8 h-8" />}
+            title="Belum Ada Motor Terdaftar"
+            description="Tambahkan motor pertama Anda untuk mulai memantau odometer, riwayat servis, dan jadwal perawatannya."
+            actionLabel="Tambah Motor Sekarang"
+            onAction={openAddModal}
+          />
+          }
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

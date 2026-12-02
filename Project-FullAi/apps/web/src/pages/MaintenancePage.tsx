@@ -7,6 +7,7 @@ import { Badge } from '../components/Badge.js'
 import { Modal } from '../components/Modal.js'
 import { TableSkeleton } from '../components/Skeleton.js'
 import { EmptyState } from '../components/EmptyState.js'
+import { MotorcycleListGate } from '../components/MotorcycleListGate.js'
 import { dateInputToISOString, toDateInputValue } from '../utils/date.js'
 
 export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOpenAdd?: () => void }> = ({
@@ -154,10 +155,14 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
 
   if (!activeMotorcycle) {
     return (
-      <EmptyState
-        icon={<Wrench className="w-8 h-8" />}
-        title="Pilih Motor Terlebih Dahulu"
-        description="Silakan pilih motor aktif untuk mengelola jadwal maintenance berkala."
+      <MotorcycleListGate
+        empty={
+          <EmptyState
+          icon={<Wrench className="w-8 h-8" />}
+          title="Pilih Motor Terlebih Dahulu"
+          description="Silakan pilih motor aktif untuk mengelola jadwal maintenance berkala."
+        />
+        }
       />
     )
   }

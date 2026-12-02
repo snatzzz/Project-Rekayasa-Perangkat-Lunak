@@ -17,6 +17,7 @@ import type { DashboardData } from '../types/index.js'
 import { Badge } from '../components/Badge.js'
 import { Skeleton, CardSkeleton } from '../components/Skeleton.js'
 import { EmptyState } from '../components/EmptyState.js'
+import { MotorcycleListGate } from '../components/MotorcycleListGate.js'
 import type { PageId } from '../components/Sidebar.js'
 
 interface DashboardPageProps {
@@ -61,11 +62,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
   if (!activeMotorcycle) {
     return (
-      <EmptyState
-        title="Belum Ada Motor yang Dipilih"
-        description="Silakan tambahkan profil motor terlebih dahulu atau pilih salah satu motor Anda."
-        actionLabel="Buka Menu Motor Saya"
-        onAction={() => onNavigate('motorcycles')}
+      <MotorcycleListGate
+        empty={
+          <EmptyState
+          title="Belum Ada Motor yang Dipilih"
+          description="Silakan tambahkan profil motor terlebih dahulu atau pilih salah satu motor Anda."
+          actionLabel="Buka Menu Motor Saya"
+          onAction={() => onNavigate('motorcycles')}
+        />
+        }
       />
     )
   }

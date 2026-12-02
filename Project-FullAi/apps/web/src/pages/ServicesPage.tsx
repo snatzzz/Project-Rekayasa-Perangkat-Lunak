@@ -6,6 +6,7 @@ import type { ServiceHistory } from '../types/index.js'
 import { Modal } from '../components/Modal.js'
 import { TableSkeleton } from '../components/Skeleton.js'
 import { EmptyState } from '../components/EmptyState.js'
+import { MotorcycleListGate } from '../components/MotorcycleListGate.js'
 import { dateInputToISOString, toDateInputValue } from '../utils/date.js'
 
 export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOpenAdd?: () => void }> = ({
@@ -160,10 +161,14 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
 
   if (!activeMotorcycle) {
     return (
-      <EmptyState
-        icon={<History className="w-8 h-8" />}
-        title="Pilih Motor Terlebih Dahulu"
-        description="Silakan pilih motor aktif untuk mengelola riwayat servis dan perawatan bengkel."
+      <MotorcycleListGate
+        empty={
+          <EmptyState
+          icon={<History className="w-8 h-8" />}
+          title="Pilih Motor Terlebih Dahulu"
+          description="Silakan pilih motor aktif untuk mengelola riwayat servis dan perawatan bengkel."
+        />
+        }
       />
     )
   }

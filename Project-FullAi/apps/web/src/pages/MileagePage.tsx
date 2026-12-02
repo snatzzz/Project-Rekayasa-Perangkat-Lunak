@@ -5,6 +5,7 @@ import { api } from '../services/api.js'
 import type { MileageRecord } from '../types/index.js'
 import { TableSkeleton } from '../components/Skeleton.js'
 import { EmptyState } from '../components/EmptyState.js'
+import { MotorcycleListGate } from '../components/MotorcycleListGate.js'
 import { dateInputToISOString, toDateInputValue } from '../utils/date.js'
 
 export const MileagePage: React.FC = () => {
@@ -73,10 +74,14 @@ export const MileagePage: React.FC = () => {
 
   if (!activeMotorcycle) {
     return (
-      <EmptyState
-        icon={<Gauge className="w-8 h-8" />}
-        title="Pilih Motor Terlebih Dahulu"
-        description="Silakan pilih motor aktif untuk mengelola dan mencatat riwayat kilometer."
+      <MotorcycleListGate
+        empty={
+          <EmptyState
+          icon={<Gauge className="w-8 h-8" />}
+          title="Pilih Motor Terlebih Dahulu"
+          description="Silakan pilih motor aktif untuk mengelola dan mencatat riwayat kilometer."
+        />
+        }
       />
     )
   }
