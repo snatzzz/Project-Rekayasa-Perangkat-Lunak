@@ -3,7 +3,8 @@
   "git": {
     "deploymentEnabled": {
       "v1.0_dev": false,
-      "v1.1_dev": false
+      "v1.1_dev": false,
+      "v1.2_dev": false
     }
   },
   "rewrites": [
