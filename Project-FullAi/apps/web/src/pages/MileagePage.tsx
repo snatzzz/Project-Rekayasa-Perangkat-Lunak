@@ -7,6 +7,7 @@ import { TableSkeleton } from '../components/Skeleton.js'
 import { EmptyState } from '../components/EmptyState.js'
 import { MotorcycleListGate } from '../components/MotorcycleListGate.js'
 import { dateInputToISOString, toDateInputValue } from '../utils/date.js'
+import { formatKmDelta } from '../utils/format.js'
 
 export const MileagePage: React.FC = () => {
   const { activeMotorcycle, refreshMotorcycles, showToast } = useMotorcycle()
@@ -154,10 +155,10 @@ export const MileagePage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                <label htmlFor="mlg-field-1" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                   Angka Kilometer (KM)
                 </label>
-                <input
+                <input id="mlg-field-1"
                   type="number"
                   placeholder={`Minimal ${activeMotorcycle.currentMileage}`}
                   value={newMileage}
@@ -169,10 +170,10 @@ export const MileagePage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                <label htmlFor="mlg-field-2" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                   Tanggal Pencatatan
                 </label>
-                <input
+                <input id="mlg-field-2"
                   type="date"
                   value={recordedDate}
                   onChange={(e) => setRecordedDate(e.target.value)}
@@ -242,7 +243,11 @@ export const MileagePage: React.FC = () => {
                       </td>
                       <td className="py-3 px-4 font-mono text-xs">
                         {diff !== null ? (
-                          <span className="text-slate-300">+{diff.toLocaleString()} KM</span>
+                          <span className={diff < 0 ? 'text-rose-400 font-bold' : 'text-slate-300'}>
+                            {diff < 0 && <span aria-hidden="true">⚠ </span>}
+                            {formatKmDelta(diff)}
+                            {diff < 0 && <span className="ml-1 text-[10px] uppercase">(anomali)</span>}
+                          </span>
                         ) : (
                           <span className="text-slate-400 italic">Pencatatan awal</span>
                         )}

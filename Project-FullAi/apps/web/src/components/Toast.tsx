@@ -5,10 +5,8 @@ import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react'
 export const ToastContainer: React.FC = () => {
   const { toasts, removeToast } = useMotorcycle()
 
-  if (toasts.length === 0) return null
-
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 max-w-sm w-full pointer-events-none">
+    <div role="status" aria-live="polite" className="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 max-w-sm w-full pointer-events-none">
       {toasts.map((toast) => {
         let borderColor = 'border-emerald-500/50'
         let bg = 'bg-slate-900/95'
@@ -31,6 +29,7 @@ export const ToastContainer: React.FC = () => {
             <div className="flex-1 text-sm font-medium leading-snug">{toast.message}</div>
             <button
               onClick={() => removeToast(toast.id)}
+              aria-label="Tutup"
               className="text-slate-400 hover:text-white transition-colors p-0.5 rounded-lg hover:bg-slate-800"
             >
               <X className="w-4 h-4" />

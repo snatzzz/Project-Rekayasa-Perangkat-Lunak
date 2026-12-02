@@ -247,10 +247,10 @@ export const MotorcyclesPage: React.FC = () => {
           )}
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="mtr-field-1" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
               Merk Motor
             </label>
-            <input
+            <input id="mtr-field-1"
               type="text"
               maxLength={191}
               placeholder="Contoh: Honda, Yamaha, Suzuki, Kawasaki"
@@ -262,10 +262,10 @@ export const MotorcyclesPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="mtr-field-2" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
               Model Motor
             </label>
-            <input
+            <input id="mtr-field-2"
               type="text"
               maxLength={191}
               placeholder="Contoh: Vario 160, NMAX 155, Aerox, Beat"
@@ -278,10 +278,10 @@ export const MotorcyclesPage: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="mtr-field-3" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Tahun
               </label>
-              <input
+              <input id="mtr-field-3"
                 type="number"
                 min="1950"
                 max={new Date().getFullYear() + 1}
@@ -293,10 +293,10 @@ export const MotorcyclesPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="mtr-field-4" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Kilometer Awal
               </label>
-              <input
+              <input id="mtr-field-4"
                 type="number"
                 min="0"
                 value={currentMileage}
@@ -340,10 +340,10 @@ export const MotorcyclesPage: React.FC = () => {
           )}
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="mtr-field-5" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
               Merk Motor
             </label>
-            <input
+            <input id="mtr-field-5"
               type="text"
               maxLength={191}
               value={brand}
@@ -354,10 +354,10 @@ export const MotorcyclesPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="mtr-field-6" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
               Model Motor
             </label>
-            <input
+            <input id="mtr-field-6"
               type="text"
               maxLength={191}
               value={model}
@@ -369,10 +369,10 @@ export const MotorcyclesPage: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="mtr-field-7" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Tahun
               </label>
-              <input
+              <input id="mtr-field-7"
                 type="number"
                 min="1950"
                 max={new Date().getFullYear() + 1}
@@ -384,10 +384,10 @@ export const MotorcyclesPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="mtr-field-8" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Kilometer Saat Ini
               </label>
-              <input
+              <input id="mtr-field-8"
                 type="number"
                 min="0"
                 value={currentMileage}

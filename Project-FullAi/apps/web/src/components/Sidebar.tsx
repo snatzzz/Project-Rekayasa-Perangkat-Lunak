@@ -83,8 +83,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Sidebar container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-slate-950 border-r border-slate-800/80 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
-          isOpenMobile ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-slate-950 border-r border-slate-800/80 flex flex-col transition-[transform,visibility] duration-300 ease-in-out lg:translate-x-0 lg:visible ${
+          isOpenMobile ? 'translate-x-0' : '-translate-x-full invisible'
         }`}
       >
         {/* Brand Header */}
@@ -104,6 +104,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
           <button
             onClick={onCloseMobile}
+            aria-label="Tutup"
             className="p-1 rounded-lg text-slate-400 hover:text-white lg:hidden hover:bg-slate-800"
           >
             <X className="w-5 h-5" />
