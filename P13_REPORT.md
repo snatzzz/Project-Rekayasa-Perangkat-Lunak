@@ -10,8 +10,9 @@ Tugas P13: meninjau proyek secara menyeluruh, menemukan bug nyata, memperbaikiny
 | Bug Medium ke atas diperbaiki + test regresi | 18 dari 18 diperbaiki; test regresi dibuktikan gagal sebelum perbaikan untuk bug API |
 | 3 fitur kecil | A pencarian/urut, B ringkasan biaya, C ekspor CSV |
 | Test ≥ 300 | **354** (API 317 + web 37), semua lulus |
-| CI hijau, E2E Preview lulus | CI hijau; E2E API 29/29; uji UI Playwright 79/79 |
-| Bukti | folder `Project-FullAi/docs/p13/evidence/`, `issues.md` (BUG-024..041), 18 GitHub Issues |
+| CI hijau, E2E Preview lulus | CI hijau di `v1.2_dev` dan `main`; E2E API 29/29; uji UI Playwright 79/79 |
+| Bukti | folder `Project-FullAi/docs/p13/evidence/`, `issues.md` (BUG-024..041), 18 GitHub Issues (17 tertutup, #1 sengaja terbuka) |
+| Rilis | `main` dan branch `V1.3` di `50f29b4`; production terverifikasi read-only |
 
 ## 2. Alur Kerja
 
@@ -100,26 +101,44 @@ Folder [`Project-FullAi/docs/p13/evidence/`](Project-FullAi/docs/p13/evidence/):
 | `after/` | Run 2 (78/79): 3 dari 4 temuan terbukti sembuh; sisa 1 (Dashboard) |
 | `final/` | Run 3 (**79/79**) pada `42c01d0` |
 | `s8-export-*.csv` | Hasil unduhan fitur C |
+| [`p13-issues-17-closed-1-open.png`](Project-FullAi/docs/p13/evidence/p13-issues-17-closed-1-open.png) | Daftar 18 Issue: #2–#18 tertutup, #1 terbuka (belum terbukti sembuh) |
+| [`p13-ci-run-46874259642-50f29b4.png`](Project-FullAi/docs/p13/evidence/p13-ci-run-46874259642-50f29b4.png) | CI run pada `50f29b4` (`v1.2_dev`): `test`, `build`, `deploy-preview` hijau, dengan URL Preview |
+| [`p13-preview-riwayat-servis-fitur-abc.png`](Project-FullAi/docs/p13/evidence/p13-preview-riwayat-servis-fitur-abc.png) | Preview: Riwayat Servis dengan kartu ringkasan biaya (4 kali, Rp 325.000, tahun ini Rp 225.000, rata-rata Rp 81.250), kolom cari "oli", urutan, dan tombol Ekspor CSV |
 
-Skrip menerima target lewat `PREVIEW_WEB` dan `PREVIEW_API`, memblokir request ke host production (hasil: 0 request), dan menghapus semua data uji di akhir (sisa data = 0). Tidak ada secret di folder ini (dipindai).
+Skrip menerima target lewat `PREVIEW_WEB` dan `PREVIEW_API`, memblokir request ke host production (hasil: 0 request), dan menghapus semua data uji di akhir (sisa data = 0). Tidak ada secret di folder ini (dipindai). Tiga screenshot terakhir diambil oleh pemilik proyek.
 
-## 7. Keterbatasan (jujur)
+## 7. Rilis
 
-- **Cold start (#1) belum terbukti sembuh.** Dugaan penyebabnya kuat (adapter tak cocok, tanpa TLS URL/timeout) tetapi tidak dikonfirmasi dengan log Vercel, dan cold start tidak bisa dipaksa. Tiga GET berurutan di Preview 0,5–1,7 dtk tanpa 500, itu bukan bukti. Tidak ada retry; 503 menjadi sinyal untuk mencoba lagi.
+```
+v1.2_dev (50f29b4) ──► main (fast-forward dari cefa52b)  +  branch V1.3
+```
+
+| Pemeriksaan | Hasil |
+|---|---|
+| `main` dan `V1.3` | Keduanya di `50f29b4`; `V1.1` dan `V1.2` tidak diubah |
+| CI pada `main` ([run 46887245260](https://github.com/snatzzz/Project-Rekayasa-Perangkat-Lunak/actions/runs/46887245260)) | `test` dan `build` sukses, `deploy-preview` **dilewati** (`skipped`) |
+| Vercel production | `smart-motorcycle-api` dan `smart-motorcycle-web`: `success` |
+| Smoke test production (read-only) | `GET /api/motorcycles` 200; ID `0`, `1abc`, `99999999999` → 400; route tak dikenal → 404; web `/` 200; `/terminal-test.html` → 404 |
+| Status Issue | #2–#18 tertutup, masing-masing dengan komentar berisi commit dan bukti; **#1 terbuka** |
+
+Catatan: `Fixes #N` di pesan commit menutup Issue secara otomatis begitu commit masuk ke `main`. Karena itu #1 sempat tertutup sendiri saat `main` diperbarui dan dibuka kembali dengan komentar kriteria penutupan. Untuk bug yang butuh verifikasi lanjutan, gunakan `Refs #N`.
+
+## 8. Keterbatasan (jujur)
+
+- **Cold start (#1) belum terbukti sembuh.** Dugaan penyebabnya kuat (adapter tak cocok, tanpa TLS URL/timeout) tetapi tidak dikonfirmasi dengan log Vercel, dan cold start tidak bisa dipaksa. Tiga GET berurutan di Preview 0,5–1,7 dtk tanpa 500, itu bukan bukti. Tidak ada retry; 503 menjadi sinyal untuk mencoba lagi. **Issue #1 sengaja dibiarkan terbuka** sampai ada beberapa hari pemakaian tanpa 500 pada request pertama setelah idle, atau penyebab terkonfirmasi dari log Vercel.
 - Uji UI hanya Chromium, dan atribut/perilaku ARIA saja: **pembaca layar tidak diuji**.
 - Hanya logika murni web yang punya test otomatis; perilaku komponen (fokus, race, layout) dibuktikan lewat skrip Playwright manual, belum masuk CI.
-- Perbaikan CI (#17) sudah ada di workflow, tetapi berjalan untuk `main` baru terbukti saat `main` diperbarui.
 - Edit servis yang menaikkan km tetap tidak membuat catatan km (bagian F-4); input angka belum bisa dikosongkan (F-7).
 - Web belum menangani khusus 409 (km) dan 503; pesan dari API tampil lewat toast.
 
-## 8. Backlog (tidak dikerjakan)
+## 9. Backlog (tidak dikerjakan)
 
 - 16 temuan Should (Low): lihat [docs/P13_FINDINGS.md](docs/P13_FINDINGS.md) bagian 2.
 - Tanpa autentikasi/rate limit (risiko diterima, kini terdokumentasi di `SECURITY_REVIEW`).
 - Tugas manual pemilik: IP access list TiDB dan user DB berhak minimal.
 - Pin action ke SHA, video demo 29 MB di git, keputusan aturan skor (DUE = −25).
 
-## 9. Catatan Proses
+## 10. Catatan Proses
 
 - Worktree agen sempat berbasis commit yang salah; setiap agen diwajibkan memeriksa dan mereset ke `5d87840`.
 - Dua konflik merge (`dashboard.controller.ts`, `ServicesPage.tsx`) berupa tambahan berdampingan, diselesaikan dengan mempertahankan keduanya. Dua test API-2 gagal setelah merge karena belum meniru `$transaction` milik API-1; test disesuaikan (`defca31`), kode produksi tidak berubah.

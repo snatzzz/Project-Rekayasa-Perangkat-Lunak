@@ -799,7 +799,7 @@ Sumber: 4 reviewer read-only pada `v1.2_dev` (API, Web, Keamanan, Test/CI/Dokume
 
 | Bug ID | P13 | Issue | Judul | Severity | Commit perbaikan | Status |
 |---|---|---|---|---|---|---|
-| BUG-024 | P13-01 | #1 | 500 pada request pertama setelah cold start (cabang adapter TiDB tak pernah jalan, tanpa TLS URL/timeout) | High | `89eb4ad` | Diperbaiki (cabang adapter dihapus, URL TLS + timeout, init error → 503). Penyebab akar pada cold start belum terbukti dengan log Vercel; tanpa retry |
+| BUG-024 | P13-01 | #1 | 500 pada request pertama setelah cold start (cabang adapter TiDB tak pernah jalan, tanpa TLS URL/timeout) | High | `89eb4ad` | Diperbaiki di kode (cabang adapter dihapus, URL TLS + timeout, init error → 503), **Issue #1 masih OPEN**: cold start belum terbukti sembuh, penyebab akar belum dikonfirmasi dengan log Vercel, tanpa retry |
 | BUG-025 | P13-02 | #2 | `intervalDays` tanpa batas atas → Invalid Date → endpoint motor 500 permanen | High | `dec5734` | RESOLVED |
 | BUG-026 | P13-03 | #3 | Tidak ada batas input (string, angka, tanggal, ID `1abc`) | Medium | `48bd83b` | RESOLVED (termasuk F-5) |
 | BUG-027 | P13-04 | #4 | Coercion diam-diam (tanggal `null` → 1970, `cost` `null` → 0) | Medium | `4548020` | RESOLVED |
@@ -815,7 +815,7 @@ Sumber: 4 reviewer read-only pada `v1.2_dev` (API, Web, Keamanan, Test/CI/Dokume
 | BUG-037 | P13-14 | #14 | Hasil rekomendasi basi setelah ganti motor atau gagal | Medium | `81ad857` | RESOLVED (terbukti Playwright) |
 | BUG-038 | P13-15 | #15 | Selisih km tampil `+-1,500 KM` dan `+0 KM` | Medium | `977d175` | RESOLVED (terbukti Playwright) |
 | BUG-039 | P13-16 | #16 | Aksesibilitas dasar (fokus modal, label, drawer, toast) | Medium | `4ba793f`, `57307e8`, `9a61fd3` | RESOLVED (terbukti Playwright; pembaca layar tidak diuji) |
-| BUG-040 | P13-17 | #17 | CI tidak berjalan untuk `main`; tanpa concurrency/timeout/lint web | Medium | `d300add` | Diperbaiki di workflow; berjalan di `main` baru terbukti saat `main` diperbarui |
+| BUG-040 | P13-17 | #17 | CI tidak berjalan untuk `main`; tanpa concurrency/timeout/lint web | Medium | `d300add` | RESOLVED (terbukti: CI pada `main` run 46887245260 sukses, `deploy-preview` dilewati) |
 | BUG-041 | P13-18 | #18 | Dokumen usang/tidak jujur (48 test, DEMO_SCRIPT, Node, SEC-001, terminal-test.html) | Medium | `49956ba`, `301b323` | RESOLVED |
 
 ### Temuan tambahan dari uji UI Playwright (diperbaiki dalam siklus yang sama)
