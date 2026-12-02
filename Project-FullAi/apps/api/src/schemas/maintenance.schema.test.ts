@@ -214,3 +214,20 @@ test('P13-03: rejects lastServiceDate in year 0001', () => {
   assert.equal(createMaintenanceSchema.safeParse({ ...validMaintenance, lastServiceDate: '0001-01-01' }).success, false)
   assert.equal(updateMaintenanceSchema.safeParse({ lastServiceDate: '0001-01-01' }).success, false)
 })
+
+// P13-04 (#4): z.coerce silently turned null/false into a 1970 date (instant OVERDUE) and true/[5] into numbers
+test('P13-04: rejects null, false, 0, empty, true and array lastServiceDate on create and update', () => {
+  for (const lastServiceDate of [null, false, 0, '', true, ['2026-01-01']]) {
+    assert.equal(createMaintenanceSchema.safeParse({ ...validMaintenance, lastServiceDate }).success, false, String(lastServiceDate))
+    assert.equal(updateMaintenanceSchema.safeParse({ lastServiceDate }).success, false, String(lastServiceDate))
+  }
+})
+
+test('P13-04: rejects boolean, null, empty and array intervalKm / intervalDays', () => {
+  for (const value of [true, null, '', [5]]) {
+    assert.equal(createMaintenanceSchema.safeParse({ ...validMaintenance, intervalKm: value }).success, false, String(value))
+    assert.equal(createMaintenanceSchema.safeParse({ ...validMaintenance, intervalDays: value }).success, false, String(value))
+    assert.equal(updateMaintenanceSchema.safeParse({ intervalKm: value }).success, false, String(value))
+    assert.equal(updateMaintenanceSchema.safeParse({ intervalDays: value }).success, false, String(value))
+  }
+})

@@ -217,3 +217,20 @@ test('P13-03: rejects service dates before 1950 such as year 0001 or negative ye
   assert.equal(createServiceSchema.safeParse({ ...validService, serviceDate: '-000100-01-01' }).success, false)
   assert.equal(updateServiceSchema.safeParse({ serviceDate: '1949-12-31' }).success, false)
 })
+
+// P13-04 (#4): z.coerce silently turned null/false/0 into 1970-01-01 and null/'' into cost 0
+test('P13-04: rejects null, false, 0, empty, true and array serviceDate on create and update', () => {
+  for (const serviceDate of [null, false, 0, '', true, ['2026-01-01']]) {
+    assert.equal(createServiceSchema.safeParse({ ...validService, serviceDate }).success, false, String(serviceDate))
+    assert.equal(updateServiceSchema.safeParse({ serviceDate }).success, false, String(serviceDate))
+  }
+})
+
+test('P13-04: rejects null, empty, boolean and array cost but keeps cost 0 valid', () => {
+  for (const cost of [null, '', false, true, [5]]) {
+    assert.equal(createServiceSchema.safeParse({ ...validService, cost }).success, false, String(cost))
+    assert.equal(updateServiceSchema.safeParse({ cost }).success, false, String(cost))
+  }
+  assert.equal(createServiceSchema.safeParse({ ...validService, cost: 0 }).success, true)
+  assert.equal(updateServiceSchema.safeParse({ cost: '0' }).success, true)
+})
