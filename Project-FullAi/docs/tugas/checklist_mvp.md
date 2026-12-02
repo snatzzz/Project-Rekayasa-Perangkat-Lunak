@@ -1,4 +1,6 @@
 # Matriks Verifikasi & Checklist MVP
+
+> **Catatan:** angka test di dokumen ini adalah **catatan historis** saat verifikasi MVP. Jumlah test saat ini: jalankan `npm test` di `apps/api` dan `apps/web`.
 ## Smart Motorcycle Health & Maintenance System
 
 Tanggal Verifikasi: **16 Oktober 2026**  

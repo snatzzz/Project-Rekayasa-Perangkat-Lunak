@@ -1,5 +1,7 @@
 # DOKUMENTASI PENYEMPURNAAN MVP — SMART MOTORCYCLE HEALTH & MAINTENANCE SYSTEM
 
+> **Catatan:** angka test di dokumen ini adalah **catatan historis** saat verifikasi MVP. Jumlah test saat ini: jalankan `npm test` di `apps/api` dan `apps/web`.
+
 Dokumen ini disusun untuk memenuhi ketentuan tugas Rekayasa Perangkat Lunak: **Penyempurnaan MVP** secara iteratif berbasis AI Agent (Antigravity IDE pair-programming).
 
 ---
