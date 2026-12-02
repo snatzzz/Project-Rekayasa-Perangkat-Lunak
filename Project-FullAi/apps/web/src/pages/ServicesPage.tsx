@@ -7,6 +7,7 @@ import { Modal } from '../components/Modal.js'
 import { TableSkeleton } from '../components/Skeleton.js'
 import { EmptyState } from '../components/EmptyState.js'
 import { dateInputToISOString, toDateInputValue } from '../utils/date.js'
+import { summarizeServiceCost, formatRupiah } from '../utils/serviceCost.js'
 import { filterAndSortServices, type ServiceSortKey, type SortDirection } from '../utils/serviceFilter.js'
 
 export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOpenAdd?: () => void }> = ({
@@ -174,7 +175,8 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
     )
   }
 
-  const totalCost = services.reduce((acc, curr) => acc + curr.cost, 0)
+  const costSummary = summarizeServiceCost(services)
+  const totalCost = costSummary.total
   const visibleServices = filterAndSortServices(services, searchQuery, sortKey, sortDir)
 
   return (
@@ -212,12 +214,22 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Biaya Perawatan</div>
             <div className="text-3xl font-black text-emerald-400 font-mono mt-1">
-              Rp {totalCost.toLocaleString('id-ID')}
+              {formatRupiah(totalCost)}
             </div>
           </div>
           <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-400">
             <DollarSign className="w-6 h-6" />
           </div>
+        </div>
+
+        <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+          <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Biaya Tahun Ini</div>
+          <div className="text-2xl font-black text-white font-mono mt-1">{formatRupiah(costSummary.thisYear)}</div>
+        </div>
+
+        <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+          <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Rata-rata per Servis</div>
+          <div className="text-2xl font-black text-white font-mono mt-1">{formatRupiah(costSummary.average)}</div>
         </div>
       </div>
 
