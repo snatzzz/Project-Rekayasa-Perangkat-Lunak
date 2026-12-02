@@ -6,7 +6,7 @@ import type { MileageRecord } from '../types/index.js'
 import { TableSkeleton } from '../components/Skeleton.js'
 import { EmptyState } from '../components/EmptyState.js'
 import { MotorcycleListGate } from '../components/MotorcycleListGate.js'
-import { dateInputToISOString, toDateInputValue } from '../utils/date.js'
+import { dateInputToISOString, openDatePicker, toDateInputValue } from '../utils/date.js'
 import { formatKmDelta } from '../utils/format.js'
 
 export const MileagePage: React.FC = () => {
@@ -175,6 +175,7 @@ export const MileagePage: React.FC = () => {
                 </label>
                 <input id="mlg-field-2"
                   type="date"
+                  onClick={(e) => openDatePicker(e.currentTarget)}
                   value={recordedDate}
                   onChange={(e) => setRecordedDate(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
