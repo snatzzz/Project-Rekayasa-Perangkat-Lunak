@@ -183,6 +183,7 @@ describe('createService', () => {
       makeSchedule({ lastServiceMileage: 9500, lastServiceDate: daysAgo(2) }),
     ])
     const updateSchedule = stubPrisma('maintenanceSchedule', 'update', async () => makeSchedule())
+    stubTransaction()
 
     const { res } = await invoke(createService, {
       params: { id: '1' },
@@ -201,6 +202,7 @@ describe('createService', () => {
       makeSchedule({ lastServiceMileage: 10500, lastServiceDate: daysAgo(60) }),
     ])
     const updateSchedule = stubPrisma('maintenanceSchedule', 'update', async () => makeSchedule())
+    stubTransaction()
 
     await invoke(createService, { params: { id: '1' }, body: validServiceBody({ mileage: 10000 }) })
 
@@ -212,6 +214,7 @@ describe('createService', () => {
     stubPrisma('serviceHistory', 'create', async () => makeService({ serviceType: 'a' }))
     stubPrisma('maintenanceSchedule', 'findMany', async () => [makeSchedule({ maintenanceType: 'Ganti Oli' })])
     const updateSchedule = stubPrisma('maintenanceSchedule', 'update', async () => makeSchedule())
+    stubTransaction()
 
     const { res } = await invoke(createService, { params: { id: '1' }, body: validServiceBody({ serviceType: 'a' }) })
 
@@ -224,6 +227,7 @@ describe('createService', () => {
     stubPrisma('serviceHistory', 'create', async () => makeService({ serviceType: 'Ganti Oli' }))
     stubPrisma('maintenanceSchedule', 'findMany', async () => [makeSchedule({ maintenanceType: 'Gan' })])
     const updateSchedule = stubPrisma('maintenanceSchedule', 'update', async () => makeSchedule())
+    stubTransaction()
 
     await invoke(createService, { params: { id: '1' }, body: validServiceBody() })
 
