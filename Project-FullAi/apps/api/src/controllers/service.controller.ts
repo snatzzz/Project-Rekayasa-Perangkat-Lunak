@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from 'express'
+import type { MaintenanceSchedule } from '@prisma/client'
 import prisma from '../utils/prisma.js'
 import { sendSuccess, sendError } from '../utils/response.js'
 import { parseId } from '../utils/parseId.js'
@@ -86,9 +87,19 @@ export async function createService(req: Request, res: Response, next: NextFunct
       return
     }
 
-    // 2. Create the service history and, if service mileage is greater than the current motorcycle
-    // mileage, raise currentMileage and record it: all in one transaction so nothing is half-written
-    const [service] = await prisma.$transaction([
+    // 2. Find the schedule this service resets (never roll a schedule back to an older/lower service)
+    const schedules = await prisma.maintenanceSchedule.findMany({
+      where: { motorcycleId },
+    })
+    const matchedSchedule = schedules.find(
+      (schedule) =>
+        serviceTypeMatches(validated.serviceType, schedule.maintenanceType) &&
+        new Date(validated.serviceDate).getTime() >= new Date(schedule.lastServiceDate).getTime() &&
+        validated.mileage >= schedule.lastServiceMileage
+    )
+
+    // 3. Write the service, the mileage bump and the schedule reset in one transaction so nothing is half-written
+    const [service, ...rest] = await prisma.$transaction([
       prisma.serviceHistory.create({
         data: {
           motorcycleId,
@@ -114,32 +125,19 @@ export async function createService(req: Request, res: Response, next: NextFunct
             }),
           ]
         : []),
+      ...(matchedSchedule
+        ? [
+            prisma.maintenanceSchedule.update({
+              where: { id: matchedSchedule.id },
+              data: {
+                lastServiceMileage: validated.mileage,
+                lastServiceDate: validated.serviceDate,
+              },
+            }),
+          ]
+        : []),
     ])
-
-    // 3. Check for matching MaintenanceSchedule
-    const schedules = await prisma.maintenanceSchedule.findMany({
-      where: { motorcycleId },
-    })
-
-    let syncedSchedule = null
-
-    for (const schedule of schedules) {
-      // Never roll a schedule back to an older service (backdated entry).
-      if (
-        serviceTypeMatches(validated.serviceType, schedule.maintenanceType) &&
-        new Date(validated.serviceDate).getTime() >= new Date(schedule.lastServiceDate).getTime() &&
-        validated.mileage >= schedule.lastServiceMileage
-      ) {
-        syncedSchedule = await prisma.maintenanceSchedule.update({
-          where: { id: schedule.id },
-          data: {
-            lastServiceMileage: validated.mileage,
-            lastServiceDate: validated.serviceDate,
-          },
-        })
-        break // Match first corresponding schedule
-      }
-    }
+    const syncedSchedule = matchedSchedule ? (rest[rest.length - 1] as MaintenanceSchedule) : null
 
     sendSuccess(
       res,

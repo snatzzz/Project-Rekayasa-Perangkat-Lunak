@@ -298,7 +298,26 @@ describe('createService', () => {
     assert.equal(transaction.mock.callCount(), 1)
     assert.equal((transaction.mock.calls[0].arguments[0] as unknown[]).length, 3)
     assert.equal(next.mock.calls[0].arguments[0], dbError)
-    assert.equal(findSchedules.mock.callCount(), 0)
+    assert.equal(findSchedules.mock.callCount(), 1) // read before the transaction, nothing written after the failure
+  })
+
+  test('P13-09: resets the matching schedule inside the same transaction as the service', async () => {
+    stubPrisma('motorcycle', 'findUnique', async () => makeMotorcycle({ currentMileage: 10000 }))
+    stubPrisma('serviceHistory', 'create', async () => makeService())
+    stubPrisma('maintenanceSchedule', 'findMany', async () => [
+      makeSchedule({ maintenanceType: 'Ganti Oli', lastServiceMileage: 9000, lastServiceDate: daysAgo(60) }),
+    ])
+    stubPrisma('maintenanceSchedule', 'update', async () => makeSchedule({ maintenanceType: 'Ganti Oli' }))
+    const transaction = stubTransaction()
+
+    const { res } = await invoke(createService, {
+      params: { id: '1' },
+      body: validServiceBody({ serviceType: 'Ganti Oli', mileage: 10000 }),
+    })
+
+    assert.equal(res.statusCode, 201)
+    assert.equal((transaction.mock.calls[0].arguments[0] as unknown[]).length, 2) // service + schedule reset
+    assert.equal(res.body.data.syncedSchedule.maintenanceType, 'Ganti Oli')
   })
 })
 
