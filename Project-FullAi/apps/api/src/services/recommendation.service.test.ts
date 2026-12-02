@@ -175,3 +175,14 @@ test(
     assert.equal(result.matchedTopic, 'Suara Mesin Kasar / Berisik / Ngelitik')
   }
 )
+
+for (const [complaint, topic] of [
+  ['mesin memanas terus', 'Mesin Cepat Panas / Indikator Overheat Menyala'],
+  ['motor memanaskan diri saat macet', 'Mesin Cepat Panas / Indikator Overheat Menyala'],
+  ['susah mengerem di turunan', 'Rem Kurang Pakem / Berdecit'],
+  ['motor sulit menarik di tanjakan', 'Tarikan Berat / Tenaga Ngempos'],
+] as const) {
+  test(`recognizes "${complaint}" via verb form keyword`, () => {
+    assert.equal(getRecommendations(complaint).matchedTopic, topic)
+  })
+}
