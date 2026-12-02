@@ -1,8 +1,17 @@
 import type { Request, Response, NextFunction } from 'express'
 import prisma from '../utils/prisma.js'
 import { sendSuccess, sendError } from '../utils/response.js'
-import { calculateMaintenanceStatus } from '../services/maintenanceCalculation.service.js'
+import { calculateMaintenanceStatus, type CalculatedMaintenanceSchedule } from '../services/maintenanceCalculation.service.js'
 import { calculateHealthScore } from '../services/healthScore.service.js'
+
+const STATUS_RANK: Record<string, number> = { OVERDUE: 0, DUE: 1, 'DUE SOON': 2, UPCOMING: 3 }
+
+// Most urgent first: status rank, then the smaller of the km and day remaining fractions of the interval.
+function compareUrgency(a: CalculatedMaintenanceSchedule, b: CalculatedMaintenanceSchedule): number {
+  const fraction = (s: CalculatedMaintenanceSchedule) =>
+    Math.min(s.remainingKm / s.intervalKm, s.remainingDays / s.intervalDays)
+  return (STATUS_RANK[a.status] ?? 99) - (STATUS_RANK[b.status] ?? 99) || fraction(a) - fraction(b)
+}
 
 export async function getDashboardData(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
@@ -44,14 +53,14 @@ export async function getDashboardData(req: Request, res: Response, next: NextFu
     // Calculate health score
     const healthScore = calculateHealthScore(calculatedSchedules)
 
-    // Filter closest maintenance (due soon or upcoming, sorted by remainingKm)
+    // Filter closest maintenance (not overdue, most urgent first)
     const upcomingOrDue = calculatedSchedules
       .filter((s) => s.status !== 'OVERDUE')
-      .sort((a, b) => a.remainingKm - b.remainingKm || a.remainingDays - b.remainingDays)
+      .sort(compareUrgency)
 
     const overdueItems = calculatedSchedules
       .filter((s) => s.status === 'OVERDUE')
-      .sort((a, b) => a.remainingKm - b.remainingKm || a.remainingDays - b.remainingDays)
+      .sort(compareUrgency)
 
     sendSuccess(res, 'Data dashboard berhasil diambil', {
       motorcycle: {
