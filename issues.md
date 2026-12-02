@@ -781,10 +781,52 @@ Temuan berikut telah teridentifikasi tetapi **belum diperbaiki**. Didokumentasik
 | ID | Temuan | Catatan |
 |---|---|---|
 | F-2 | CORS mengizinkan origin mana pun dengan `credentials: true` | Disengaja untuk kebutuhan reviewer; tidak ada autentikasi; severity Low |
-| F-3 | Catatan kilometer dengan tanggal mundur dapat bernilai lebih tinggi daripada catatan yang lebih baru | Backlog |
-| F-4 | Mengedit servis yang menaikkan `currentMileage` tidak membuat catatan kilometer; penulisan multi-langkah tidak transaksional | Backlog |
-| F-5 | Tidak ada batas atas untuk km dan interval (overflow INT di atas 2.147.483.647) | Backlog |
+| F-3 | Catatan kilometer dengan tanggal mundur dapat bernilai lebih tinggi daripada catatan yang lebih baru | Sebagian (P13): tampilan selisih tidak lagi `+-` dan anomali ditandai (BUG-038). Penyebab data tetap backlog |
+| F-4 | Mengedit servis yang menaikkan `currentMileage` tidak membuat catatan kilometer; penulisan multi-langkah tidak transaksional | Sebagian (P13): `createService`, `updateMotorcycle`, `addMileageRecord` kini atomik (BUG-032). Edit servis tanpa catatan kilometer tetap backlog |
+| F-5 | Tidak ada batas atas untuk km dan interval (overflow INT di atas 2.147.483.647) | RESOLVED di P13 (BUG-026) |
 | F-6 | Endpoint rekomendasi memeriksa keberadaan motor sebelum memvalidasi body | Backlog |
-| F-7 | UX: input angka tidak bisa dikosongkan; textarea keluhan belum memiliki `maxLength=500` | Backlog |
+| F-7 | UX: input angka tidak bisa dikosongkan; textarea keluhan belum memiliki `maxLength=500` | Sebagian: `maxLength` keluhan sudah ada (BUG-035). Input angka tak bisa dikosongkan tetap backlog |
 | L10 | Pergeseran tanggal untuk pengguna di zona waktu UTC negatif saat mengedit tanggal servis/maintenance | Backlog |
 
+
+---
+
+## 12. Audit P13 — Project Review (BUG-024 s.d. BUG-041)
+
+Sumber: 4 reviewer read-only pada `v1.2_dev` (API, Web, Keamanan, Test/CI/Dokumen), lalu uji UI Playwright di Preview. Triage lengkap: `docs/P13_FINDINGS.md`. Laporan: `P13_REPORT.md`.
+
+> **Catatan penomoran:** kolom "Issue" di bagian ini adalah GitHub Issue **#1–#18 yang dibuat di P13** (nomor Issue = nomor urut P13-NN). Referensi "Issue #1–#11" pada tabel di bagian 4 dan 8 berasal dari penomoran audit P11 dan **tidak sama** dengan Issue GitHub bernomor sama di P13.
+
+| Bug ID | P13 | Issue | Judul | Severity | Commit perbaikan | Status |
+|---|---|---|---|---|---|---|
+| BUG-024 | P13-01 | #1 | 500 pada request pertama setelah cold start (cabang adapter TiDB tak pernah jalan, tanpa TLS URL/timeout) | High | `89eb4ad` | Diperbaiki (cabang adapter dihapus, URL TLS + timeout, init error → 503). Penyebab akar pada cold start belum terbukti dengan log Vercel; tanpa retry |
+| BUG-025 | P13-02 | #2 | `intervalDays` tanpa batas atas → Invalid Date → endpoint motor 500 permanen | High | `dec5734` | RESOLVED |
+| BUG-026 | P13-03 | #3 | Tidak ada batas input (string, angka, tanggal, ID `1abc`) | Medium | `48bd83b` | RESOLVED (termasuk F-5) |
+| BUG-027 | P13-04 | #4 | Coercion diam-diam (tanggal `null` → 1970, `cost` `null` → 0) | Medium | `4548020` | RESOLVED |
+| BUG-028 | P13-05 | #5 | Dashboard "maintenance terdekat" hanya diurutkan dari km | Medium | `86910a0` | RESOLVED |
+| BUG-029 | P13-06 | #6 | Servis bertanggal mundur memundurkan jadwal | Medium | `f90e5a3` | RESOLVED |
+| BUG-030 | P13-07 | #7 | Pencocokan servis↔jadwal memakai `includes` dua arah | Medium | `3e5c0ce` | RESOLVED |
+| BUG-031 | P13-08 | #8 | Rekomendasi tidak mengenali "memanas", "mengerem", "menarik" | Medium | `d090f97` | RESOLVED |
+| BUG-032 | P13-09 | #9 | Penulisan multi-langkah tidak atomik | Medium | `4bd0112`, `155cb3a` | RESOLVED (`createService`, `updateMotorcycle`, `addMileageRecord`) |
+| BUG-033 | P13-10 | #10 | Gagal memuat daftar motor tampil sebagai "Belum ada motor" | Medium | `78ee56a`, `e87ba12` | RESOLVED (terbukti Playwright) |
+| BUG-034 | P13-11 | #11 | Respons basi menimpa data motor aktif; muat ulang ganda | Medium | `389ec02` | RESOLVED (terbukti Playwright) |
+| BUG-035 | P13-12 | #12 | Teks panjang tanpa spasi merusak layout; input tanpa `maxLength` | Medium | `c68a7fa`, `8120e87`, `fd8fa6c` | RESOLVED (terbukti Playwright 79/79 pada `42c01d0`) |
+| BUG-036 | P13-13 | #13 | Navbar meluap di 375 px | Medium | `c17caa5`, `e87ba12` | RESOLVED (terbukti Playwright di 375 dan 320 px) |
+| BUG-037 | P13-14 | #14 | Hasil rekomendasi basi setelah ganti motor atau gagal | Medium | `81ad857` | RESOLVED (terbukti Playwright) |
+| BUG-038 | P13-15 | #15 | Selisih km tampil `+-1,500 KM` dan `+0 KM` | Medium | `977d175` | RESOLVED (terbukti Playwright) |
+| BUG-039 | P13-16 | #16 | Aksesibilitas dasar (fokus modal, label, drawer, toast) | Medium | `4ba793f`, `57307e8`, `9a61fd3` | RESOLVED (terbukti Playwright; pembaca layar tidak diuji) |
+| BUG-040 | P13-17 | #17 | CI tidak berjalan untuk `main`; tanpa concurrency/timeout/lint web | Medium | `d300add` | Diperbaiki di workflow; berjalan di `main` baru terbukti saat `main` diperbarui |
+| BUG-041 | P13-18 | #18 | Dokumen usang/tidak jujur (48 test, DEMO_SCRIPT, Node, SEC-001, terminal-test.html) | Medium | `49956ba`, `301b323` | RESOLVED |
+
+### Temuan tambahan dari uji UI Playwright (diperbaiki dalam siklus yang sama)
+
+| Temuan | Commit | Status |
+|---|---|---|
+| Label di modal "Motor Baru" tidak terhubung ke input | `9a61fd3` | RESOLVED |
+| Dropdown motor melebar (2764 px di desktop) untuk nama panjang; teks Navbar "Belum ada motor" saat loading/error | `e87ba12` | RESOLVED |
+| Textarea catatan servis tanpa `maxLength` | `8120e87` | RESOLVED |
+| Judul nama motor di Dashboard melebar karena flex item tanpa `min-w-0` | `fd8fa6c` | RESOLVED (terbukti Playwright 79/79 pada `42c01d0`) |
+
+### Backlog P13 (tidak dikerjakan)
+
+16 temuan Should (Low) dan item Backlog/Manual dicatat di `docs/P13_FINDINGS.md` bagian 2 dan 3, antara lain: tanpa autentikasi/rate limit (risiko diterima), IP access list TiDB dan user DB berhak minimal (tugas manual pemilik), pin action ke SHA, retry cold start, dan penanganan khusus 409/503 di web.
