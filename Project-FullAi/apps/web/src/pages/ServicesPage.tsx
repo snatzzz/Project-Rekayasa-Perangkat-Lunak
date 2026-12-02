@@ -7,6 +7,7 @@ import { Modal } from '../components/Modal.js'
 import { TableSkeleton } from '../components/Skeleton.js'
 import { EmptyState } from '../components/EmptyState.js'
 import { dateInputToISOString, toDateInputValue } from '../utils/date.js'
+import { filterAndSortServices, type ServiceSortKey, type SortDirection } from '../utils/serviceFilter.js'
 
 export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOpenAdd?: () => void }> = ({
   initialOpenAdd,
@@ -29,6 +30,11 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
   const [cost, setCost] = useState<number>(0)
   const [notes, setNotes] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
+
+  // Pencarian & urutan (hanya tampilan)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [sortKey, setSortKey] = useState<ServiceSortKey>('date')
+  const [sortDir, setSortDir] = useState<SortDirection>('desc')
 
   const loadServices = useCallback(async () => {
     if (!activeMotorcycle) return
@@ -169,6 +175,7 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
   }
 
   const totalCost = services.reduce((acc, curr) => acc + curr.cost, 0)
+  const visibleServices = filterAndSortServices(services, searchQuery, sortKey, sortDir)
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -227,7 +234,40 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
             onAction={openAddModal}
           />
         ) : (
-          <div className="overflow-x-auto">
+          <div>
+            <div className="flex flex-col sm:flex-row gap-3 mb-4">
+              <input
+                type="search"
+                aria-label="Cari servis"
+                placeholder="Cari jenis servis atau catatan..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+              />
+              <select
+                aria-label="Urutkan berdasarkan"
+                value={sortKey}
+                onChange={(e) => setSortKey(e.target.value as ServiceSortKey)}
+                className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+              >
+                <option value="date">Tanggal</option>
+                <option value="cost">Biaya</option>
+                <option value="mileage">Kilometer</option>
+              </select>
+              <select
+                aria-label="Arah urutan"
+                value={sortDir}
+                onChange={(e) => setSortDir(e.target.value as SortDirection)}
+                className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+              >
+                <option value="desc">Terbesar / Terbaru</option>
+                <option value="asc">Terkecil / Terlama</option>
+              </select>
+            </div>
+            {visibleServices.length === 0 && (
+              <p className="text-sm text-slate-400 py-6 text-center">Tidak ada servis yang cocok dengan pencarian.</p>
+            )}
+            <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-800 text-slate-400 text-xs uppercase font-bold tracking-wider">
@@ -240,7 +280,7 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60 text-sm">
-                {services.map((svc) => (
+                {visibleServices.map((svc) => (
                   <tr key={svc.id} className="hover:bg-slate-850/50 transition-colors">
                     <td className="py-3.5 px-4 font-bold text-white">
                       {svc.serviceType}
@@ -283,6 +323,7 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
       </div>
