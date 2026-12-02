@@ -1,17 +1,28 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { HelpCircle, Search, CheckCircle2, ShieldAlert, Sparkles } from 'lucide-react'
 import { useMotorcycle } from '../context/MotorcycleContext.js'
 import { api } from '../services/api.js'
 import type { RecommendationResult } from '../types/index.js'
 import { Badge } from '../components/Badge.js'
 import { EmptyState } from '../components/EmptyState.js'
+import { MotorcycleListGate } from '../components/MotorcycleListGate.js'
 
 export const RecommendationPage: React.FC = () => {
-  const { activeMotorcycle, showToast } = useMotorcycle()
+  const { activeMotorcycle } = useMotorcycle()
   const [complaint, setComplaint] = useState('')
   const [result, setResult] = useState<RecommendationResult | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const reqRef = useRef(0)
+
+  // Ganti motor: buang hasil/error/keluhan lama dan abaikan respons yang masih berjalan
+  useEffect(() => {
+    reqRef.current++
+    setResult(null)
+    setError(null)
+    setComplaint('')
+    setLoading(false)
+  }, [activeMotorcycle?.id])
 
   const quickSamples = [
     'motor susah dinyalakan saat pagi',
@@ -31,26 +42,32 @@ export const RecommendationPage: React.FC = () => {
       return
     }
 
+    const reqId = ++reqRef.current
     try {
       setLoading(true)
       setError(null)
+      setResult(null)
       const res = await api.getRecommendation(activeMotorcycle.id, textToSearch.trim())
+      if (reqId !== reqRef.current) return
       setResult(res)
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Gagal memproses rekomendasi'
-      setError(msg)
-      showToast(msg, 'error')
+      if (reqId !== reqRef.current) return
+      setError(err instanceof Error ? err.message : 'Gagal memproses rekomendasi')
     } finally {
-      setLoading(false)
+      if (reqId === reqRef.current) setLoading(false)
     }
   }
 
   if (!activeMotorcycle) {
     return (
-      <EmptyState
-        icon={<HelpCircle className="w-8 h-8" />}
-        title="Pilih Motor Terlebih Dahulu"
-        description="Silakan pilih motor aktif untuk berkonsultasi mengenai keluhan kendaraan."
+      <MotorcycleListGate
+        empty={
+          <EmptyState
+          icon={<HelpCircle className="w-8 h-8" />}
+          title="Pilih Motor Terlebih Dahulu"
+          description="Silakan pilih motor aktif untuk berkonsultasi mengenai keluhan kendaraan."
+        />
+        }
       />
     )
   }
@@ -84,6 +101,7 @@ export const RecommendationPage: React.FC = () => {
         <div className="relative">
           <textarea
             rows={3}
+            maxLength={500}
             placeholder="Contoh: motor susah dinyalakan saat pagi hari, atau motor bergetar saat tarikan awal..."
             value={complaint}
             onChange={(e) => setComplaint(e.target.value)}
@@ -101,11 +119,12 @@ export const RecommendationPage: React.FC = () => {
               <button
                 key={idx}
                 type="button"
+                disabled={loading}
                 onClick={() => {
                   setComplaint(sample)
                   handleSearch(sample)
                 }}
-                className="text-xs px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors text-left"
+                className="text-xs px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors text-left disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {sample}
               </button>

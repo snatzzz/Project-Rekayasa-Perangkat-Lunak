@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { History, Plus, Edit, Trash2, DollarSign } from 'lucide-react'
 import { useMotorcycle } from '../context/MotorcycleContext.js'
 import { api } from '../services/api.js'
@@ -6,6 +6,7 @@ import type { ServiceHistory } from '../types/index.js'
 import { Modal } from '../components/Modal.js'
 import { TableSkeleton } from '../components/Skeleton.js'
 import { EmptyState } from '../components/EmptyState.js'
+import { MotorcycleListGate } from '../components/MotorcycleListGate.js'
 import { dateInputToISOString, toDateInputValue } from '../utils/date.js'
 
 export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOpenAdd?: () => void }> = ({
@@ -30,21 +31,30 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
   const [notes, setNotes] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
 
+  const reqRef = useRef(0)
+
   const loadServices = useCallback(async () => {
-    if (!activeMotorcycle) return
+    const motorcycleId = activeMotorcycle?.id
+    if (motorcycleId === undefined) return
+    const reqId = ++reqRef.current
     try {
       setLoading(true)
-      const res = await api.getServices(activeMotorcycle.id)
+      const res = await api.getServices(motorcycleId)
+      if (reqId !== reqRef.current) return
       setServices(res)
     } catch (err) {
+      if (reqId !== reqRef.current) return
       showToast(err instanceof Error ? err.message : 'Gagal memuat riwayat servis', 'error')
     } finally {
-      setLoading(false)
+      if (reqId === reqRef.current) setLoading(false)
     }
-  }, [activeMotorcycle, showToast])
+  }, [activeMotorcycle?.id, showToast])
 
   useEffect(() => {
     loadServices()
+    return () => {
+      reqRef.current++
+    }
   }, [loadServices])
 
   useEffect(() => {
@@ -160,10 +170,14 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
 
   if (!activeMotorcycle) {
     return (
-      <EmptyState
-        icon={<History className="w-8 h-8" />}
-        title="Pilih Motor Terlebih Dahulu"
-        description="Silakan pilih motor aktif untuk mengelola riwayat servis dan perawatan bengkel."
+      <MotorcycleListGate
+        empty={
+          <EmptyState
+          icon={<History className="w-8 h-8" />}
+          title="Pilih Motor Terlebih Dahulu"
+          description="Silakan pilih motor aktif untuk mengelola riwayat servis dan perawatan bengkel."
+        />
+        }
       />
     )
   }
@@ -242,7 +256,7 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
               <tbody className="divide-y divide-slate-800/60 text-sm">
                 {services.map((svc) => (
                   <tr key={svc.id} className="hover:bg-slate-850/50 transition-colors">
-                    <td className="py-3.5 px-4 font-bold text-white">
+                    <td className="py-3.5 px-4 font-bold text-white max-w-xs break-words">
                       {svc.serviceType}
                     </td>
                     <td className="py-3.5 px-4 text-slate-300">
@@ -306,6 +320,7 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
             </label>
             <input
               type="text"
+              maxLength={191}
               placeholder="Contoh: Ganti Oli Mesin, Servis CVT, Ganti Busi"
               value={serviceType}
               onChange={(e) => setServiceType(e.target.value)}
@@ -412,6 +427,7 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
             </label>
             <input
               type="text"
+              maxLength={191}
               value={serviceType}
               onChange={(e) => setServiceType(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"

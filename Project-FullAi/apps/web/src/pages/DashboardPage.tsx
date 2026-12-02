@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react'
+import React, { useEffect, useState, useCallback, useRef } from 'react'
 import {
   Gauge,
   HeartPulse,
@@ -17,6 +17,7 @@ import type { DashboardData } from '../types/index.js'
 import { Badge } from '../components/Badge.js'
 import { Skeleton, CardSkeleton } from '../components/Skeleton.js'
 import { EmptyState } from '../components/EmptyState.js'
+import { MotorcycleListGate } from '../components/MotorcycleListGate.js'
 import type { PageId } from '../components/Sidebar.js'
 
 interface DashboardPageProps {
@@ -37,35 +38,48 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)
 
+  const reqRef = useRef(0)
+
   const loadDashboard = useCallback(async () => {
-    if (!activeMotorcycle) {
+    const motorcycleId = activeMotorcycle?.id
+    if (motorcycleId === undefined) {
       setData(null)
       setLoading(false)
       return
     }
+    const reqId = ++reqRef.current
     try {
       setLoading(true)
       setError(null)
-      const res = await api.getDashboardData(activeMotorcycle.id)
+      const res = await api.getDashboardData(motorcycleId)
+      if (reqId !== reqRef.current) return
       setData(res)
     } catch (err) {
+      if (reqId !== reqRef.current) return
       setError(err instanceof Error ? err.message : 'Gagal memuat dashboard')
     } finally {
-      setLoading(false)
+      if (reqId === reqRef.current) setLoading(false)
     }
-  }, [activeMotorcycle])
+  }, [activeMotorcycle?.id])
 
   useEffect(() => {
     loadDashboard()
+    return () => {
+      reqRef.current++
+    }
   }, [loadDashboard])
 
   if (!activeMotorcycle) {
     return (
-      <EmptyState
-        title="Belum Ada Motor yang Dipilih"
-        description="Silakan tambahkan profil motor terlebih dahulu atau pilih salah satu motor Anda."
-        actionLabel="Buka Menu Motor Saya"
-        onAction={() => onNavigate('motorcycles')}
+      <MotorcycleListGate
+        empty={
+          <EmptyState
+          title="Belum Ada Motor yang Dipilih"
+          description="Silakan tambahkan profil motor terlebih dahulu atau pilih salah satu motor Anda."
+          actionLabel="Buka Menu Motor Saya"
+          onAction={() => onNavigate('motorcycles')}
+        />
+        }
       />
     )
   }
@@ -148,7 +162,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <div className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1">
             Ringkasan Kendaraan
           </div>
-          <h1 className="text-2xl lg:text-3xl font-black text-white tracking-tight">
+          <h1 className="text-2xl lg:text-3xl font-black text-white tracking-tight break-words">
             {activeMotorcycle.brand} {activeMotorcycle.model}{' '}
             <span className="text-slate-400 text-xl font-normal">({activeMotorcycle.year})</span>
           </h1>
@@ -326,10 +340,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             {overdueMaintenance.map((item) => (
               <div
                 key={item.id}
-                className="p-4 rounded-xl bg-slate-900 border border-rose-900/40 flex items-center justify-between"
+                className="p-4 rounded-xl bg-slate-900 border border-rose-900/40 flex items-center justify-between gap-3"
               >
-                <div>
-                  <div className="font-bold text-sm text-white">{item.maintenanceType}</div>
+                <div className="min-w-0">
+                  <div className="font-bold text-sm text-white break-words">{item.maintenanceType}</div>
                   <div className="text-xs text-rose-400 mt-1">
                     {/* OVERDUE can be triggered by km OR by time: only report the limit actually exceeded */}
                     Terlewat{' '}
@@ -380,8 +394,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               <div className="space-y-4">
                 {closestMaintenance.map((item) => (
                   <div key={item.id} className="p-4 rounded-xl bg-slate-950/70 border border-slate-800">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="font-bold text-sm text-white">{item.maintenanceType}</span>
+                    <div className="flex items-center justify-between gap-3 mb-2">
+                      <span className="font-bold text-sm text-white min-w-0 break-words">{item.maintenanceType}</span>
                       <Badge status={item.status} />
                     </div>
 
@@ -439,10 +453,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 {recentServices.map((svc) => (
                   <div
                     key={svc.id}
-                    className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between"
+                    className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between gap-3"
                   >
-                    <div>
-                      <div className="font-bold text-sm text-white">{svc.serviceType}</div>
+                    <div className="min-w-0">
+                      <div className="font-bold text-sm text-white break-words">{svc.serviceType}</div>
                       <div className="text-xs text-slate-400 mt-0.5">
                         {new Date(svc.serviceDate).toLocaleDateString('id-ID', {
                           day: 'numeric',
@@ -451,9 +465,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                         })}{' '}
                         • <span className="font-mono text-slate-300">{svc.mileage.toLocaleString()} KM</span>
                       </div>
-                      {svc.notes && <div className="text-[11px] text-slate-400 mt-1 italic">"{svc.notes}"</div>}
+                      {svc.notes && <div className="text-[11px] text-slate-400 mt-1 italic break-words">"{svc.notes}"</div>}
                     </div>
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
                       <div className="text-xs font-bold text-emerald-400 font-mono">
                         Rp {svc.cost.toLocaleString('id-ID')}
                       </div>
