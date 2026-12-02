@@ -141,10 +141,10 @@ export const MileagePage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                <label htmlFor="mlg-field-1" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                   Angka Kilometer (KM)
                 </label>
-                <input
+                <input id="mlg-field-1"
                   type="number"
                   placeholder={`Minimal ${activeMotorcycle.currentMileage}`}
                   value={newMileage}
@@ -156,10 +156,10 @@ export const MileagePage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                <label htmlFor="mlg-field-2" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                   Tanggal Pencatatan
                 </label>
-                <input
+                <input id="mlg-field-2"
                   type="date"
                   value={recordedDate}
                   onChange={(e) => setRecordedDate(e.target.value)}

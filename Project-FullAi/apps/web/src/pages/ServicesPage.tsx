@@ -301,10 +301,10 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
           )}
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="svc-field-1" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
               Jenis Servis / Tindakan
             </label>
-            <input
+            <input id="svc-field-1"
               type="text"
               placeholder="Contoh: Ganti Oli Mesin, Servis CVT, Ganti Busi"
               value={serviceType}
@@ -319,10 +319,10 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="svc-field-2" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Tanggal Servis
               </label>
-              <input
+              <input id="svc-field-2"
                 type="date"
                 value={serviceDate}
                 onChange={(e) => setServiceDate(e.target.value)}
@@ -332,10 +332,10 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="svc-field-3" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Kilometer Saat Servis
               </label>
-              <input
+              <input id="svc-field-3"
                 type="number"
                 min="0"
                 value={mileage}
@@ -347,10 +347,10 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="svc-field-4" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
               Total Biaya (Rp)
             </label>
-            <input
+            <input id="svc-field-4"
               type="number"
               min="0"
               value={cost}
@@ -362,10 +362,10 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="svc-field-5" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
               Catatan Servis / Bengkel (Opsional)
             </label>
-            <textarea
+            <textarea id="svc-field-5"
               rows={2}
               placeholder="Contoh: Oli SPX2 0.8L di Bengkel Resmi AHASS, ganti ring gasket"
               value={notes}
@@ -407,10 +407,10 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
           )}
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="svc-field-6" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
               Jenis Servis
             </label>
-            <input
+            <input id="svc-field-6"
               type="text"
               value={serviceType}
               onChange={(e) => setServiceType(e.target.value)}
@@ -421,10 +421,10 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="svc-field-7" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Tanggal Servis
               </label>
-              <input
+              <input id="svc-field-7"
                 type="date"
                 value={serviceDate}
                 onChange={(e) => setServiceDate(e.target.value)}
@@ -434,10 +434,10 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="svc-field-8" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Kilometer Saat Servis
               </label>
-              <input
+              <input id="svc-field-8"
                 type="number"
                 min="0"
                 value={mileage}
@@ -449,10 +449,10 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="svc-field-9" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
               Total Biaya (Rp)
             </label>
-            <input
+            <input id="svc-field-9"
               type="number"
               min="0"
               value={cost}
@@ -463,10 +463,10 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="svc-field-10" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
               Catatan Servis (Opsional)
             </label>
-            <textarea
+            <textarea id="svc-field-10"
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}

@@ -330,10 +330,10 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
           )}
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="mnt-field-1" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
               Jenis Perawatan / Komponen
             </label>
-            <input
+            <input id="mnt-field-1"
               type="text"
               placeholder="Contoh: Ganti Oli Mesin, Servis CVT, Ganti Busi, Cek Kampas Rem"
               value={maintenanceType}
@@ -345,10 +345,10 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="mnt-field-2" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Interval Kilometer (KM)
               </label>
-              <input
+              <input id="mnt-field-2"
                 type="number"
                 min="1"
                 placeholder="Contoh: 2000"
@@ -360,10 +360,10 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="mnt-field-3" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Interval Hari
               </label>
-              <input
+              <input id="mnt-field-3"
                 type="number"
                 min="1"
                 placeholder="Contoh: 60"
@@ -377,10 +377,10 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="mnt-field-4" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Kilometer Servis Terakhir
               </label>
-              <input
+              <input id="mnt-field-4"
                 type="number"
                 min="0"
                 value={lastServiceMileage}
@@ -391,10 +391,10 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="mnt-field-5" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Tanggal Servis Terakhir
               </label>
-              <input
+              <input id="mnt-field-5"
                 type="date"
                 value={lastServiceDate}
                 onChange={(e) => setLastServiceDate(e.target.value)}
@@ -437,10 +437,10 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
           )}
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="mnt-field-6" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
               Jenis Perawatan / Komponen
             </label>
-            <input
+            <input id="mnt-field-6"
               type="text"
               value={maintenanceType}
               onChange={(e) => setMaintenanceType(e.target.value)}
@@ -451,10 +451,10 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="mnt-field-7" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Interval Kilometer (KM)
               </label>
-              <input
+              <input id="mnt-field-7"
                 type="number"
                 min="1"
                 value={intervalKm}
@@ -465,10 +465,10 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="mnt-field-8" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Interval Hari
               </label>
-              <input
+              <input id="mnt-field-8"
                 type="number"
                 min="1"
                 value={intervalDays}
@@ -481,10 +481,10 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="mnt-field-9" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Kilometer Servis Terakhir
               </label>
-              <input
+              <input id="mnt-field-9"
                 type="number"
                 min="0"
                 value={lastServiceMileage}
@@ -495,10 +495,10 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="mnt-field-10" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Tanggal Servis Terakhir
               </label>
-              <input
+              <input id="mnt-field-10"
                 type="date"
                 value={lastServiceDate}
                 onChange={(e) => setLastServiceDate(e.target.value)}
