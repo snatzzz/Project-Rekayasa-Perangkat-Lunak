@@ -158,7 +158,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     <div className="space-y-8 animate-fade-in">
       {/* Top Banner: Motor Name & Quick Actions */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900/90 to-slate-950 border border-slate-800 shadow-xl">
-        <div>
+        <div className="min-w-0">
           <div className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1">
             Ringkasan Kendaraan
           </div>
