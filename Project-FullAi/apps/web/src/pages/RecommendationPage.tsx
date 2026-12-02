@@ -88,7 +88,7 @@ export const RecommendationPage: React.FC = () => {
 
       {/* Input Form Card */}
       <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl space-y-4">
-        <label className="block text-xs font-bold uppercase tracking-wider text-slate-300">
+        <label htmlFor="complaint" className="block text-xs font-bold uppercase tracking-wider text-slate-300">
           Deskripsikan Keluhan atau Gejala Motor
         </label>
 
@@ -100,6 +100,7 @@ export const RecommendationPage: React.FC = () => {
 
         <div className="relative">
           <textarea
+            id="complaint"
             rows={3}
             maxLength={500}
             placeholder="Contoh: motor susah dinyalakan saat pagi hari, atau motor bergetar saat tarikan awal..."
