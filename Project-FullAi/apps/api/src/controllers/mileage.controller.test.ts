@@ -126,7 +126,7 @@ describe('addMileageRecord', () => {
     stubPrisma('motorcycle', 'findUnique', async () => makeMotorcycle({ id: 2, currentMileage: 10000 }))
     const record = { id: 11, motorcycleId: 2, mileage: 11500, recordedAt: new Date() }
     const create = stubPrisma('mileageRecord', 'create', async () => record)
-    const update = stubPrisma('motorcycle', 'update', async () => makeMotorcycle({ id: 2, currentMileage: 11500 }))
+    const updateMany = stubPrisma('motorcycle', 'updateMany', async () => ({ count: 1 }))
     const transaction = stubTransaction()
 
     const { res } = await invoke(addMileageRecord, { params: { id: '2' }, body: { mileage: '11500' } })
@@ -136,7 +136,10 @@ describe('addMileageRecord', () => {
     assert.equal(data.motorcycleId, 2)
     assert.equal(data.mileage, 11500)
     assert.ok(Math.abs(data.recordedAt.getTime() - Date.now()) < 5000, 'recordedAt defaults to now')
-    assert.deepEqual(update.mock.calls[0].arguments[0], { where: { id: 2 }, data: { currentMileage: 11500 } })
+    assert.deepEqual(updateMany.mock.calls[0].arguments[0], {
+      where: { id: 2, currentMileage: { lte: 11500 } },
+      data: { currentMileage: 11500 },
+    })
     assert.equal(res.statusCode, 201)
     assert.deepEqual(res.body, {
       success: true,
@@ -148,11 +151,28 @@ describe('addMileageRecord', () => {
   test('accepts a mileage equal to the current mileage', async () => {
     stubPrisma('motorcycle', 'findUnique', async () => makeMotorcycle({ currentMileage: 10000 }))
     stubPrisma('mileageRecord', 'create', async () => ({ id: 1 }))
-    stubPrisma('motorcycle', 'update', async () => makeMotorcycle({ currentMileage: 10000 }))
+    stubPrisma('motorcycle', 'updateMany', async () => ({ count: 1 }))
     stubTransaction()
 
     const { res } = await invoke(addMileageRecord, { params: { id: '1' }, body: { mileage: 10000 } })
 
     assert.equal(res.statusCode, 201)
+  })
+
+  // P13-09 (#9): the km check ran before the write, so a concurrent higher reading could be overwritten
+  test('P13-09: answers 409 and writes no record when km rose concurrently above the new reading', async () => {
+    stubPrisma('motorcycle', 'findUnique', async () => makeMotorcycle({ id: 2, currentMileage: 10000 }))
+    const updateMany = stubPrisma('motorcycle', 'updateMany', async () => ({ count: 0 }))
+    const update = stubPrisma('motorcycle', 'update', async () => makeMotorcycle({ id: 2, currentMileage: 12000 }))
+    const create = stubPrisma('mileageRecord', 'create', async () => ({ id: 1 }))
+    stubTransaction()
+
+    const { res } = await invoke(addMileageRecord, { params: { id: '2' }, body: { mileage: 12000 } })
+
+    assert.equal(updateMany.mock.callCount(), 1)
+    assert.equal(update.mock.callCount(), 0)
+    assert.equal(create.mock.callCount(), 0)
+    assert.equal(res.statusCode, 409)
+    assert.equal(res.body.success, false)
   })
 })

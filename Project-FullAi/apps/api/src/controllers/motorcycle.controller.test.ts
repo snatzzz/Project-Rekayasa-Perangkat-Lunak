@@ -204,6 +204,7 @@ describe('updateMotorcycle', () => {
     const updated = makeMotorcycle({ id: 3, currentMileage: 12000 })
     const update = stubPrisma('motorcycle', 'update', async () => updated)
     const createRecord = stubPrisma('mileageRecord', 'create', async () => ({}))
+    stubTransaction()
 
     const { res } = await invoke(updateMotorcycle, { params: { id: '3' }, body: { currentMileage: 12000 } })
 
@@ -220,6 +221,7 @@ describe('updateMotorcycle', () => {
     stubPrisma('motorcycle', 'findUnique', async () => makeMotorcycle())
     stubPrisma('motorcycle', 'update', async () => makeMotorcycle({ brand: 'Suzuki' }))
     const createRecord = stubPrisma('mileageRecord', 'create', async () => ({}))
+    stubTransaction()
 
     const { res } = await invoke(updateMotorcycle, { params: { id: '1' }, body: { brand: 'Suzuki' } })
 
@@ -231,11 +233,30 @@ describe('updateMotorcycle', () => {
     stubPrisma('motorcycle', 'findUnique', async () => makeMotorcycle({ currentMileage: 10000 }))
     stubPrisma('motorcycle', 'update', async () => makeMotorcycle())
     const createRecord = stubPrisma('mileageRecord', 'create', async () => ({}))
+    stubTransaction()
 
     const { res } = await invoke(updateMotorcycle, { params: { id: '1' }, body: { currentMileage: 10000 } })
 
     assert.equal(res.statusCode, 200)
     assert.equal(createRecord.mock.callCount(), 0)
+  })
+
+  // P13-09 (#9): km was updated first, so a failing mileage record left km changed without history
+  test('P13-09: sends the km update and the mileage record as one transaction', async () => {
+    stubPrisma('motorcycle', 'findUnique', async () => makeMotorcycle({ id: 3, currentMileage: 10000 }))
+    stubPrisma('motorcycle', 'update', async () => makeMotorcycle({ id: 3, currentMileage: 12000 }))
+    const dbError = new Error('insert failed')
+    stubPrisma('mileageRecord', 'create', async () => {
+      throw dbError
+    })
+    const transaction = stubTransaction()
+
+    const { res, next } = await invoke(updateMotorcycle, { params: { id: '3' }, body: { currentMileage: 12000 } })
+
+    assert.equal(transaction.mock.callCount(), 1)
+    assert.equal((transaction.mock.calls[0].arguments[0] as unknown[]).length, 2)
+    assert.equal(next.mock.calls[0].arguments[0], dbError)
+    assert.equal(res.statusCode, undefined)
   })
 })
 

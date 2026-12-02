@@ -123,7 +123,8 @@ test('masks the database password in Prisma initialization error details outside
 
   const res = runHandler(err)
 
-  assert.equal(res.statusCode, 500)
+  // P13-01 (#1): a cold-start init failure is transient, so it is reported as a retryable 503
+  assert.equal(res.statusCode, 503)
   assert.equal(res.body?.message, 'Gagal inisialisasi koneksi database: P1001')
   const serialized = JSON.stringify(res.body)
   assert.ok(!serialized.includes('SuperSecret123'))
@@ -140,7 +141,7 @@ test('hides database host and user from Prisma initialization errors in producti
 
   const res = runHandler(err)
 
-  assert.equal(res.statusCode, 500)
+  assert.equal(res.statusCode, 503)
   assert.equal(res.body?.message, 'Gagal inisialisasi koneksi database: P1001')
   const serialized = JSON.stringify(res.body)
   assert.ok(!serialized.includes('dbuser'))

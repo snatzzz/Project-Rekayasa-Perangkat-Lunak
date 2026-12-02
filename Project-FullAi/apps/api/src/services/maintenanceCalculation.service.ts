@@ -20,6 +20,9 @@ export interface CalculatedMaintenanceSchedule extends RawMaintenanceSchedule {
   status: MaintenanceStatus
 }
 
+// Largest timestamp a JS Date can hold (ECMAScript limit)
+const MAX_DATE_MS = 8.64e15
+
 export function calculateMaintenanceStatus(
   schedule: RawMaintenanceSchedule,
   currentMileage: number,
@@ -28,7 +31,12 @@ export function calculateMaintenanceStatus(
   const nextMileage = schedule.lastServiceMileage + schedule.intervalKm
   
   const lastDate = new Date(schedule.lastServiceDate)
-  const nextDateMs = lastDate.getTime() + schedule.intervalDays * 24 * 60 * 60 * 1000
+  const rawNextDateMs = lastDate.getTime() + schedule.intervalDays * 24 * 60 * 60 * 1000
+  // Guard against an Invalid Date (huge interval or unreadable last date), which would make
+  // toISOString() throw: clamp to the largest valid date, or treat an unknown date as due now.
+  const nextDateMs = Number.isNaN(rawNextDateMs)
+    ? referenceDate.getTime()
+    : Math.min(Math.max(rawNextDateMs, -MAX_DATE_MS), MAX_DATE_MS)
   const nextDate = new Date(nextDateMs)
 
   const remainingKm = nextMileage - currentMileage

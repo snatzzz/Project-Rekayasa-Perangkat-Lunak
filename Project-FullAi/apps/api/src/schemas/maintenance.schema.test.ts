@@ -189,3 +189,45 @@ test('BUG: rejects empty string lastServiceMileage instead of coercing it to zer
 
   assert.equal(result.success, false)
 })
+
+// P13-02 (#2): an unbounded intervalDays produced an Invalid Date and 500s on every read
+test('P13-02: rejects intervalDays above 3650 on create and update', () => {
+  assert.equal(createMaintenanceSchema.safeParse({ ...validMaintenance, intervalDays: 2147483647 }).success, false)
+  assert.equal(createMaintenanceSchema.safeParse({ ...validMaintenance, intervalDays: 3651 }).success, false)
+  assert.equal(updateMaintenanceSchema.safeParse({ intervalDays: 2147483647 }).success, false)
+})
+
+test('P13-02: accepts intervalDays of exactly 3650 (upper boundary)', () => {
+  assert.equal(createMaintenanceSchema.safeParse({ ...validMaintenance, intervalDays: 3650 }).success, true)
+  assert.equal(updateMaintenanceSchema.safeParse({ intervalDays: 3650 }).success, true)
+})
+
+// P13-03 (#3): values beyond the DB columns answered 500 instead of 400
+test('P13-03: rejects maintenanceType over 191 characters and km values above INT', () => {
+  assert.equal(createMaintenanceSchema.safeParse({ ...validMaintenance, maintenanceType: 'a'.repeat(192) }).success, false)
+  assert.equal(createMaintenanceSchema.safeParse({ ...validMaintenance, intervalKm: 2147483648 }).success, false)
+  assert.equal(createMaintenanceSchema.safeParse({ ...validMaintenance, lastServiceMileage: 2147483648 }).success, false)
+  assert.equal(updateMaintenanceSchema.safeParse({ intervalKm: 2147483648 }).success, false)
+})
+
+test('P13-03: rejects lastServiceDate in year 0001', () => {
+  assert.equal(createMaintenanceSchema.safeParse({ ...validMaintenance, lastServiceDate: '0001-01-01' }).success, false)
+  assert.equal(updateMaintenanceSchema.safeParse({ lastServiceDate: '0001-01-01' }).success, false)
+})
+
+// P13-04 (#4): z.coerce silently turned null/false into a 1970 date (instant OVERDUE) and true/[5] into numbers
+test('P13-04: rejects null, false, 0, empty, true and array lastServiceDate on create and update', () => {
+  for (const lastServiceDate of [null, false, 0, '', true, ['2026-01-01']]) {
+    assert.equal(createMaintenanceSchema.safeParse({ ...validMaintenance, lastServiceDate }).success, false, String(lastServiceDate))
+    assert.equal(updateMaintenanceSchema.safeParse({ lastServiceDate }).success, false, String(lastServiceDate))
+  }
+})
+
+test('P13-04: rejects boolean, null, empty and array intervalKm / intervalDays', () => {
+  for (const value of [true, null, '', [5]]) {
+    assert.equal(createMaintenanceSchema.safeParse({ ...validMaintenance, intervalKm: value }).success, false, String(value))
+    assert.equal(createMaintenanceSchema.safeParse({ ...validMaintenance, intervalDays: value }).success, false, String(value))
+    assert.equal(updateMaintenanceSchema.safeParse({ intervalKm: value }).success, false, String(value))
+    assert.equal(updateMaintenanceSchema.safeParse({ intervalDays: value }).success, false, String(value))
+  }
+})

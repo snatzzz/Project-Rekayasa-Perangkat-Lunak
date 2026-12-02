@@ -1,13 +1,14 @@
 import type { Request, Response, NextFunction } from 'express'
 import prisma from '../utils/prisma.js'
 import { sendSuccess, sendError } from '../utils/response.js'
+import { parseId } from '../utils/parseId.js'
 import { calculateMaintenanceStatus } from '../services/maintenanceCalculation.service.js'
 import { calculateHealthScore } from '../services/healthScore.service.js'
 
 export async function getMotorcycleHealthScore(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const motorcycleId = parseInt(req.params.id as string, 10)
-    if (isNaN(motorcycleId) || motorcycleId <= 0) {
+    const motorcycleId = parseId(req.params.id)
+    if (motorcycleId === null) {
       sendError(res, 'ID motor tidak valid', null, 400)
       return
     }

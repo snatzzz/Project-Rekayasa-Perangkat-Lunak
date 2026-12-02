@@ -1,4 +1,4 @@
-import { daysAgo, daysAhead, invoke, makeMotorcycle, makeSchedule, restorePrisma, stubPrisma } from '../tests/helpers/testHelpers.js'
+import { daysAgo, daysAhead, invoke, makeMotorcycle, makeSchedule, restorePrisma, stubPrisma, stubTransaction } from '../tests/helpers/testHelpers.js'
 import assert from 'node:assert/strict'
 import { afterEach, describe, test } from 'node:test'
 import { ZodError } from 'zod'
@@ -144,6 +144,7 @@ describe('createService', () => {
     const updateMotorcycle = stubPrisma('motorcycle', 'update', async () => makeMotorcycle())
     const createRecord = stubPrisma('mileageRecord', 'create', async () => ({}))
     stubPrisma('maintenanceSchedule', 'findMany', async () => [])
+    stubTransaction()
     const serviceDate = daysAgo(2)
 
     await invoke(createService, {
@@ -166,6 +167,7 @@ describe('createService', () => {
     const updateMotorcycle = stubPrisma('motorcycle', 'update', async () => makeMotorcycle())
     const createRecord = stubPrisma('mileageRecord', 'create', async () => ({}))
     stubPrisma('maintenanceSchedule', 'findMany', async () => [])
+    stubTransaction()
 
     const { res } = await invoke(createService, { params: { id: '1' }, body: validServiceBody({ mileage: 10000 }) })
 
@@ -185,6 +187,7 @@ describe('createService', () => {
     ])
     const synced = makeSchedule({ id: 2, maintenanceType: 'ganti oli' })
     const updateSchedule = stubPrisma('maintenanceSchedule', 'update', async () => synced)
+    stubTransaction()
     const serviceDate = daysAgo(1)
 
     const { res } = await invoke(createService, {
@@ -208,6 +211,7 @@ describe('createService', () => {
     stubPrisma('serviceHistory', 'create', async () => service)
     stubPrisma('maintenanceSchedule', 'findMany', async () => [makeSchedule({ maintenanceType: 'Servis CVT' })])
     const updateSchedule = stubPrisma('maintenanceSchedule', 'update', async () => makeSchedule())
+    stubTransaction()
 
     const { res } = await invoke(createService, {
       params: { id: '1' },
@@ -217,6 +221,26 @@ describe('createService', () => {
     assert.equal(updateSchedule.mock.callCount(), 0)
     assert.equal(res.body.message, 'Riwayat servis berhasil dicatat')
     assert.deepEqual(res.body.data, { service, syncedSchedule: null })
+  })
+
+  // P13-09 (#9): service, km and mileage record were written one by one, so a failure left half a write
+  test('P13-09: writes the service, motorcycle km and mileage record in one transaction', async () => {
+    stubPrisma('motorcycle', 'findUnique', async () => makeMotorcycle({ id: 2, currentMileage: 10000 }))
+    stubPrisma('serviceHistory', 'create', async () => makeService())
+    stubPrisma('motorcycle', 'update', async () => makeMotorcycle())
+    const dbError = new Error('insert failed')
+    stubPrisma('mileageRecord', 'create', async () => {
+      throw dbError
+    })
+    const findSchedules = stubPrisma('maintenanceSchedule', 'findMany', async () => [])
+    const transaction = stubTransaction()
+
+    const { next } = await invoke(createService, { params: { id: '2' }, body: validServiceBody({ mileage: 12000 }) })
+
+    assert.equal(transaction.mock.callCount(), 1)
+    assert.equal((transaction.mock.calls[0].arguments[0] as unknown[]).length, 3)
+    assert.equal(next.mock.calls[0].arguments[0], dbError)
+    assert.equal(findSchedules.mock.callCount(), 0)
   })
 })
 

@@ -1,12 +1,13 @@
 import type { Request, Response, NextFunction } from 'express'
 import prisma from '../utils/prisma.js'
 import { sendSuccess, sendError } from '../utils/response.js'
+import { parseId } from '../utils/parseId.js'
 import { createMileageSchema } from '../schemas/mileage.schema.js'
 
 export async function getMileageRecords(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const motorcycleId = parseInt(req.params.id as string, 10)
-    if (isNaN(motorcycleId) || motorcycleId <= 0) {
+    const motorcycleId = parseId(req.params.id)
+    if (motorcycleId === null) {
       sendError(res, 'ID motor tidak valid', null, 400)
       return
     }
@@ -36,8 +37,8 @@ export async function getMileageRecords(req: Request, res: Response, next: NextF
 
 export async function addMileageRecord(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const motorcycleId = parseInt(req.params.id as string, 10)
-    if (isNaN(motorcycleId) || motorcycleId <= 0) {
+    const motorcycleId = parseId(req.params.id)
+    if (motorcycleId === null) {
       sendError(res, 'ID motor tidak valid', null, 400)
       return
     }
@@ -70,27 +71,34 @@ export async function addMileageRecord(req: Request, res: Response, next: NextFu
       return
     }
 
-    // Transaction: create record and update motorcycle currentMileage
-    const [record, updatedMotorcycle] = await prisma.$transaction([
-      prisma.mileageRecord.create({
+    // Transaction: raise currentMileage only if it is still not above the new reading (a concurrent
+    // request may have raised it since the check above), then create the record
+    const record = await prisma.$transaction(async (tx) => {
+      const { count } = await tx.motorcycle.updateMany({
+        where: { id: motorcycleId, currentMileage: { lte: validated.mileage } },
+        data: { currentMileage: validated.mileage },
+      })
+      if (count === 0) return null
+      return tx.mileageRecord.create({
         data: {
           motorcycleId,
           mileage: validated.mileage,
           recordedAt: recordDate,
         },
-      }),
-      prisma.motorcycle.update({
-        where: { id: motorcycleId },
-        data: { currentMileage: validated.mileage },
-      }),
-    ])
+      })
+    })
+
+    if (!record) {
+      sendError(res, 'Kilometer motor telah berubah dan kini lebih tinggi, muat ulang data lalu coba lagi', null, 409)
+      return
+    }
 
     sendSuccess(
       res,
       'Kilometer berhasil dicatat dan diperbarui',
       {
         record,
-        currentMileage: updatedMotorcycle.currentMileage,
+        currentMileage: validated.mileage,
       },
       201
     )
