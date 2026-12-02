@@ -181,9 +181,7 @@ npm.cmd test
 7. `src/services/recommendation.service.test.ts`: Pencocokan kata kunci keluhan dan pengembalian safe fallback.
 
 **Hasil Pengujian:**
-- Total File Pengujian: **7 file**
-- Total Kasus Pengujian: **48 tests**
-- Status: **48 Lulus (PASS), 0 Gagal, 0 Dibatalkan, 0 Dilewati**.
+- Jumlah file dan kasus uji berubah seiring pengembangan; jalankan `npm test` di `apps/api` untuk angka terkini (saat ini seluruh test lulus, 0 gagal).
 
 ---
 
@@ -242,4 +240,4 @@ Jalankan perintah verifikasi build untuk memastikan integritas kode:
 - [Laporan Keamanan & Audit Dependensi](docs/guides/SECURITY_REVIEW.md)
 - [Daftar Periksa Kelengkapan MVP](docs/tugas/checklist_mvp.md)
 - [Arsitektur Kode & Alasan Struktur Folder](../ARCHITECTURE.md)
-- [Naskah Panduan Presentasi Demo](DEMO_SCRIPT.md)
+- Naskah presentasi demo: belum tersedia (`DEMO_SCRIPT.md` telah dihapus); video demo ada di `docs/demo/`.

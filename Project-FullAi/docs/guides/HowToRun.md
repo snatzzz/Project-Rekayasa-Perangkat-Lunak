@@ -21,7 +21,7 @@ Aplikasi ini merupakan sistem manajemen kesehatan dan jadwal perawatan sepeda mo
 ### 2. Prasyarat Sistem (Prerequisites)
 
 Pastikan perangkat Anda telah terpasang:
-- **Node.js**: Versi `>= 20.x` (disarankan Node.js 22 LTS / 24)
+- **Node.js**: Versi `>= 22` (sesuai CI dan `engines` di `package.json`; disarankan Node.js 22 LTS / 24)
 - **npm**: Versi `>= 10.x`
 - **Docker Desktop**: Untuk menjalankan layanan MySQL database secara terisolasi.
 - **Git**: Untuk manajemen repositori.
@@ -156,7 +156,7 @@ Buka direktori `apps/api` dan jalankan:
 ```powershell
 npm test
 ```
-*Perintah ini menjalankan 48 unit test (mencakup seluruh validasi schema Zod dan kalkulasi business service) menggunakan Node.js Test Runner bawaan.*
+*Perintah ini menjalankan seluruh unit test (mencakup seluruh validasi schema Zod dan kalkulasi business service) menggunakan Node.js Test Runner bawaan.*
 
 #### Memvalidasi Build Produksi
 - **Backend Build Validation**:
@@ -204,4 +204,4 @@ Buka peramban di `http://localhost:5173`:
   Jalankan `docker ps` untuk memastikan container MySQL aktif. Jika berhenti, jalankan kembali dengan `docker compose up -d`.
 - **File Konfigurasi & Bukti Verifikasi**:
   - Matriks pengujian lengkap: [checklist_mvp.md](../tugas/checklist_mvp.md)
-  - Naskah perekaman video: [DEMO_SCRIPT.md](./DEMO_SCRIPT.md)
+  - Naskah perekaman video: belum tersedia (`DEMO_SCRIPT.md` telah dihapus)
