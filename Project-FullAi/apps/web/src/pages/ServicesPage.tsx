@@ -7,6 +7,7 @@ import { Modal } from '../components/Modal.js'
 import { TableSkeleton } from '../components/Skeleton.js'
 import { EmptyState } from '../components/EmptyState.js'
 import { dateInputToISOString, toDateInputValue } from '../utils/date.js'
+import { servicesToCsv, downloadCsv } from '../utils/serviceCsv.js'
 import { summarizeServiceCost, formatRupiah } from '../utils/serviceCost.js'
 import { filterAndSortServices, type ServiceSortKey, type SortDirection } from '../utils/serviceFilter.js'
 
@@ -275,6 +276,14 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
                 <option value="desc">Terbesar / Terbaru</option>
                 <option value="asc">Terkecil / Terlama</option>
               </select>
+              <button
+                type="button"
+                onClick={() => downloadCsv(`riwayat-servis-${toDateInputValue()}.csv`, servicesToCsv(visibleServices))}
+                disabled={visibleServices.length === 0}
+                className="px-4 py-2 rounded-xl border border-slate-700 text-slate-200 hover:bg-slate-800 text-sm font-semibold transition-colors disabled:opacity-50"
+              >
+                Ekspor CSV
+              </button>
             </div>
             {visibleServices.length === 0 && (
               <p className="text-sm text-slate-400 py-6 text-center">Tidak ada servis yang cocok dengan pencarian.</p>
