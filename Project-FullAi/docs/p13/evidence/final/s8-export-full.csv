@@ -1,0 +1,4 @@
+﻿Jenis Servis,Tanggal,Kilometer,Biaya,Catatan
+Ganti Oli,2026-06-15,1100,50000,Oli SPX2
+Servis CVT,2026-03-10,2000,150000,'=cmd|' /C calc'!A0
+Ganti Busi,2025-09-01,3000,25000,Busi NGK
