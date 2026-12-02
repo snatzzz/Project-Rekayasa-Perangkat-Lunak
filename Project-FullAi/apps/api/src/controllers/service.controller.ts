@@ -4,6 +4,24 @@ import { sendSuccess, sendError } from '../utils/response.js'
 import { parseId } from '../utils/parseId.js'
 import { createServiceSchema, updateServiceSchema } from '../schemas/service.schema.js'
 
+// Words shorter than this carry no meaning on their own ("a", "di"), so they never match by themselves.
+const MIN_MATCH_WORD_LENGTH = 3
+
+function typeWords(value: string): string[] {
+  return value.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+}
+
+// Exact (normalized) match, or every meaningful word of the shorter type appears in the longer one.
+// Replaces two-way substring `includes`, where "a" matched "Ganti Oli".
+function serviceTypeMatches(serviceType: string, scheduleType: string): boolean {
+  const a = typeWords(serviceType)
+  const b = typeWords(scheduleType)
+  if (a.length > 0 && a.join(' ') === b.join(' ')) return true
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a]
+  const meaningful = short.filter((w) => w.length >= MIN_MATCH_WORD_LENGTH)
+  return meaningful.length > 0 && meaningful.every((w) => long.includes(w))
+}
+
 export async function getServices(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const motorcycleId = parseId(req.params.id)
@@ -103,14 +121,14 @@ export async function createService(req: Request, res: Response, next: NextFunct
       where: { motorcycleId },
     })
 
-    const normalizedServiceType = validated.serviceType.toLowerCase().trim()
     let syncedSchedule = null
 
     for (const schedule of schedules) {
-      const normalizedScheduleType = schedule.maintenanceType.toLowerCase().trim()
+      // Never roll a schedule back to an older service (backdated entry).
       if (
-        normalizedServiceType.includes(normalizedScheduleType) ||
-        normalizedScheduleType.includes(normalizedServiceType)
+        serviceTypeMatches(validated.serviceType, schedule.maintenanceType) &&
+        new Date(validated.serviceDate).getTime() >= new Date(schedule.lastServiceDate).getTime() &&
+        validated.mileage >= schedule.lastServiceMileage
       ) {
         syncedSchedule = await prisma.maintenanceSchedule.update({
           where: { id: schedule.id },
@@ -192,13 +210,9 @@ export async function updateService(req: Request, res: Response, next: NextFunct
       const schedules = await prisma.maintenanceSchedule.findMany({
         where: { motorcycleId: existing.motorcycleId },
       })
-      const normalizedServiceType = updated.serviceType.toLowerCase().trim()
 
       for (const schedule of schedules) {
-        const normalizedScheduleType = schedule.maintenanceType.toLowerCase().trim()
-        const typeMatches =
-          normalizedServiceType.includes(normalizedScheduleType) ||
-          normalizedScheduleType.includes(normalizedServiceType)
+        const typeMatches = serviceTypeMatches(updated.serviceType, schedule.maintenanceType)
         const isSourceOrNewer =
           schedule.lastServiceMileage === existing.mileage || updated.mileage >= schedule.lastServiceMileage
 

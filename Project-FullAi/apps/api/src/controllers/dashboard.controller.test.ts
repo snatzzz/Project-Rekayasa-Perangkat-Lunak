@@ -141,3 +141,33 @@ test(
     assert.equal(res.body.data.summary.totalServices, 7)
   }
 )
+
+test('orders closestMaintenance by status rank before remaining km', async () => {
+  // DUE SOON has far fewer km left than the DUE item, but DUE outranks it.
+  const dueSoonFewKm = makeSchedule({ id: 1, maintenanceType: 'Servis CVT', intervalKm: 1000, lastServiceMileage: 9060, intervalDays: 365 })
+  const dueManyKm = makeSchedule({ id: 2, maintenanceType: 'Ganti Oli', intervalKm: 20000, lastServiceMileage: -9500, intervalDays: 365 })
+  const upcoming = makeSchedule({ id: 3, maintenanceType: 'Busi', intervalKm: 8000, lastServiceMileage: 9000, intervalDays: 365 })
+  stubPrisma('motorcycle', 'findUnique', async () =>
+    makeDashboardMotorcycle({ maintenanceSchedules: [upcoming, dueSoonFewKm, dueManyKm] })
+  )
+
+  const { res } = await invoke(getDashboardData, { params: { id: '1' } })
+
+  const closest = res.body.data.closestMaintenance
+  assert.deepEqual(closest.map((s: any) => [s.maintenanceType, s.status]), [
+    ['Ganti Oli', 'DUE'],
+    ['Servis CVT', 'DUE SOON'],
+    ['Busi', 'UPCOMING'],
+  ])
+})
+
+test('orders overdueMaintenance by the smaller km/day fraction of the interval', async () => {
+  // A: 2000 of 100000 km over (2%), B: 500 of 1000 km over (50%) -> B is more overdue relative to its interval.
+  const a = makeSchedule({ id: 1, maintenanceType: 'A', intervalKm: 100000, lastServiceMileage: -92000, intervalDays: 365, lastServiceDate: daysAgo(1) })
+  const b = makeSchedule({ id: 2, maintenanceType: 'B', intervalKm: 1000, lastServiceMileage: 8500, intervalDays: 365, lastServiceDate: daysAgo(1) })
+  stubPrisma('motorcycle', 'findUnique', async () => makeDashboardMotorcycle({ maintenanceSchedules: [a, b] }))
+
+  const { res } = await invoke(getDashboardData, { params: { id: '1' } })
+
+  assert.deepEqual(res.body.data.overdueMaintenance.map((s: any) => s.maintenanceType), ['B', 'A'])
+})

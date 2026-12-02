@@ -22,7 +22,7 @@ const RULES: RecommendationRule[] = [
   {
     id: 'vibration',
     name: 'Motor Bergetar / Gredek di Kecepatan Rendah',
-    keywords: ['getar', 'gredek', 'gemetar', 'vibrasi', 'goyang'],
+    keywords: ['getar', 'gredek', 'gemetar', 'vibrasi', 'goyang', 'menggetar'],
     recommendations: [
       'Bersihkan mangkok kopling CVT dan kampas ganda dari debu/kotoran sisa gesekan.',
       'Periksa keausan dan kebulatan roller CVT pada pulley depan.',
@@ -34,7 +34,7 @@ const RULES: RecommendationRule[] = [
   {
     id: 'brake_issue',
     name: 'Rem Kurang Pakem / Berdecit',
-    keywords: ['rem', 'pakem', 'decit', 'blong', 'kampas', 'cakram', 'pengereman'],
+    keywords: ['rem', 'pakem', 'decit', 'blong', 'kampas', 'cakram', 'pengereman', 'mengerem', 'ngerem'],
     recommendations: [
       'Periksa ketebalan kampas rem (brake pads/shoes), ganti segera jika sudah tipis.',
       'Periksa piringan cakram (rotor) dari keausan bergelombang atau kontaminasi oli.',
@@ -46,7 +46,7 @@ const RULES: RecommendationRule[] = [
   {
     id: 'heavy_pull',
     name: 'Tarikan Berat / Tenaga Ngempos',
-    keywords: ['berat', 'loyo', 'ngempos', 'lelet', 'tenaga', 'tarikan', 'tarik'],
+    keywords: ['berat', 'loyo', 'ngempos', 'lelet', 'tenaga', 'tarikan', 'tarik', 'menarik'],
     recommendations: [
       'Pastikan tekanan angin ban depan dan belakang sesuai standar pabrikan (tidak kempes).',
       'Periksa dan bersihkan atau ganti saringan udara (filter udara mesin).',
@@ -82,7 +82,7 @@ const RULES: RecommendationRule[] = [
   {
     id: 'overheating',
     name: 'Mesin Cepat Panas / Indikator Overheat Menyala',
-    keywords: ['panas', 'overheat', 'mendidih', 'radiator', 'coolant'],
+    keywords: ['panas', 'overheat', 'mendidih', 'radiator', 'coolant', 'memanas', 'memanaskan'],
     recommendations: [
       'Periksa level cairan pendingin (radiator coolant) di tangki reservoir saat mesin dingin.',
       'Periksa kebersihan kisi-kisi radiator dari lumpur atau kotoran yang menutupi sirip pendingin.',
