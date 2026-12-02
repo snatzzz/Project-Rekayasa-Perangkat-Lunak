@@ -1,0 +1,97 @@
+# QA-UI Wave 5 - 2026-12-02T11:26:30.379Z
+WEB=https://smart-motorcycle-7akjcmajp-san-19a3.vercel.app
+API=https://smart-motorcycle-du434278w-san-19a3.vercel.app/api
+Data uji dibuat: {"A":150026,"B":150027,"O":150028,"M":150029,"S":150030,"schedO":150012}
+[PASS] #0 Web Preview memanggil API Preview (bukan production) :: host API terlihat=smart-motorcycle-du434278w-san-19a3.vercel.app prodDiblokir=0
+[PASS] #1 Dashboard saat GET /motorcycles=500: tidak ada empty state "Belum Ada Motor" di <main> :: main="Gagal Memuat Daftar Motor Boom (QA) Coba lagi"
+[PASS] #1 Dashboard: banner error (role=alert) + tombol "Coba lagi" tampil
+[INFO] #1 Navbar saat error berisi: "Belum ada motor terdaftar Motor Baru" (teks navbar "Belum ada motor terdaftar" di header, di luar halaman: true)
+[PASS] #1 Motor Saya saat 500: tidak ada "Belum Ada Motor Terdaftar", ada banner + "Coba lagi"
+[PASS] #1 Setelah route dilepas + klik "Coba lagi": banner hilang & daftar motor muncul (brand QA tampil di Motor Saya) :: main="Motor Saya Kelola profil motor dan pilih motor yang sedang aktif dipantau. Tambah Motor QA-UI-W5-S S"
+[PASS] #1 Delay 3 dtk (Dashboard): skeleton aria-busy tampil & bukan empty state :: aria-busy=1, main=""
+[PASS] #1 Delay 3 dtk (Motor Saya): skeleton tampil & bukan empty state :: aria-busy=1
+[PASS] #1 Setelah delay selesai daftar motor muncul
+[PASS] #2 Setelah 4+ dtk, halaman motor B TIDAK menampilkan jadwal A :: main="Jadwal Maintenance Pantau interval waktu dan kilometer setiap suku cadang motor QA-UI-W5-B Beta. Tambah Jadwal"
+[PASS] #2 Halaman B menampilkan empty state jadwal (bukan skeleton menggantung)
+[PASS] #2 GET maintenance setelah hapus jadwal tepat 1x (tidak dobel) :: jumlah=1 -> /motorcycles/150027/maintenance
+[PASS] #3 Dashboard @1280px: scrollWidth<=clientWidth :: sw=1280 cw=1280 
+[PASS] #3 Maintenance @1280px (tipe 191 huruf 'm'): scrollWidth<=clientWidth :: sw=1280 cw=1280 
+[PASS] #3 Input jenis maintenance maxLength=191 :: maxlength=191
+[PASS] #3 Services @1280px (catatan 300 huruf 'n'): scrollWidth<=clientWidth :: sw=1280 cw=1280 
+[PASS] #3 Input jenis servis maxLength=191 :: maxlength=191
+[FAIL] #3 Textarea catatan servis punya maxLength (API menerima maks 2000; target tugas 500) :: maxlength=null
+[PASS] #3 Dashboard @375px: scrollWidth<=clientWidth :: sw=375 cw=375 
+[PASS] #3 Maintenance @375px (tipe 191 huruf 'm'): scrollWidth<=clientWidth :: sw=375 cw=375 
+[PASS] #3 Services @375px (catatan 300 huruf 'n'): scrollWidth<=clientWidth :: sw=375 cw=375 table.w-full text-left border-collapse right=821 text="Jenis ServisTanggal ServisKilo" | thead. right=821 text="Jenis ServisTanggal ServisKilo" | tr.border-b border-slate-800 text-slate-400 right=821 text="Jenis ServisTanggal ServisKilo"
+[PASS] #4 Navbar @375px (motor bernama panjang): tidak ada scroll horizontal :: html sw=375/cw=375; header sw=375/cw=375 
+[PASS] #4 Tombol "Motor Baru" @375px di dalam viewport :: x=319 w=40 kanan=359
+[PASS] #4 Tombol "Motor Baru" @375px berupa ikon (teks disembunyikan) dan aria-label="Motor Baru" :: aria-label=Motor Baru teksTerlihat=false
+[PASS] #4 Navbar @320px (motor bernama panjang): tidak ada scroll horizontal :: html sw=320/cw=320; header sw=320/cw=320 
+[PASS] #4 Tombol "Motor Baru" @320px di dalam viewport :: x=264 w=40 kanan=304
+[PASS] #4 Tombol "Motor Baru" @320px berupa ikon (teks disembunyikan) dan aria-label="Motor Baru" :: aria-label=Motor Baru teksTerlihat=false
+[FAIL] #4 Navbar @1280px (motor bernama panjang): tidak ada scroll horizontal :: html sw=2764/cw=1280; header sw=2041/cw=992 select.min-w-0 max-w-[55vw] sm:max-w-none trunc right=2329 text="QA-UI-W5-Lxxxxxxxxxxxxxxxxxxxx" | div. right=2653 text="Ringkasan KendaraanQA-UI-W5-Lx" | div.text-xs font-bold uppercase tracking-wid right=2653 text="Ringkasan Kendaraan"
+[PASS] #4 Tombol "Motor Baru" @1280px di dalam viewport :: x=1126 w=122 kanan=1248
+[PASS] #4 Tombol "Motor Baru" @1280px punya aria-label="Motor Baru" :: aria-label=Motor Baru teksTerlihat=true
+[PASS] #5 Hasil rekomendasi motor A hilang setelah ganti ke motor B (dan textarea kosong) :: hasilMasihAda=false textarea=""
+[PASS] #5 Semua chip contoh disabled saat loading :: disabled=7/7
+[PASS] #5 Respons rekomendasi A yang terlambat tidak muncul di halaman B :: elemenHasil=0
+[PASS] #5 Chip kembali aktif setelah loading selesai
+[INFO] #6 kolom Kenaikan Jarak: ["Tidak berubah","Tidak berubah","⚠ -200 KM(ANOMALI)","Pencatatan awal"]
+[PASS] #6 Ada baris selisih negatif (data uji valid) -> "-200 KM" :: ["Tidak berubah","Tidak berubah","⚠ -200 KM(ANOMALI)","Pencatatan awal"]
+[PASS] #6 Tabel TIDAK memuat "+-"
+[PASS] #6 Selisih nol tidak tampil "+0 KM" (tampil "Tidak berubah")
+[PASS] #6 Selisih negatif ditandai anomali
+[PASS] #7 Modal @1280: fokus awal di dalam dialog :: INPUT:text
+[PASS] #7 Modal @1280: aria-labelledby menunjuk judul :: {"id":"_r_0_","title":"Daftarkan Motor Baru","modal":"true"}
+[FAIL] #7 Modal @1280: semua input form terhubung ke <label> (labels.length>0) :: [{"t":"text","n":0},{"t":"text","n":0},{"t":"number","n":0},{"t":"number","n":0}]
+[PASS] #7 Modal @1280: 14x Tab + 6x Shift+Tab tetap di dalam dialog
+[PASS] #7 Modal @1280: Escape menutup & fokus kembali ke tombol "Motor Baru" :: closed=true aktif=Motor Baru
+[PASS] #7 Modal @1280: tombol Batal menutup & fokus kembali ke pemicu :: aktif=Motor Baru
+[PASS] #7 Toast container @1280: role=status ada :: {"live":"polite"}
+[PASS] #7 Modal @375: fokus awal di dalam dialog :: INPUT:text
+[PASS] #7 Modal @375: aria-labelledby menunjuk judul :: {"id":"_r_0_","title":"Daftarkan Motor Baru","modal":"true"}
+[FAIL] #7 Modal @375: semua input form terhubung ke <label> (labels.length>0) :: [{"t":"text","n":0},{"t":"text","n":0},{"t":"number","n":0},{"t":"number","n":0}]
+[PASS] #7 Modal @375: 14x Tab + 6x Shift+Tab tetap di dalam dialog
+[PASS] #7 Modal @375: Escape menutup & fokus kembali ke tombol "Motor Baru" :: closed=true aktif=Motor Baru
+[PASS] #7 Modal @375: tombol Batal menutup & fokus kembali ke pemicu :: aktif=Motor Baru
+[PASS] #7 Toast container @375: role=status ada :: {"live":"polite"}
+[PASS] #7 Drawer tertutup @375: aside visibility=hidden dan 40x Tab tidak pernah mendarat di dalamnya :: visibility=hidden mendarat=0
+[PASS] #7 Drawer tertutup: focus() terprogram pada tombol di dalam aside tidak berhasil :: bisaDifokus=false
+[PASS] #7 Kontrol positif: drawer terbuka -> terlihat & tombol di dalamnya bisa difokus :: visibility=visible bisaDifokus=true
+[PASS] #8 Kartu Total Biaya Perawatan = Rp 225.000 :: Rp 225.000
+[PASS] #8 Kartu Biaya Tahun Ini = Rp 200.000 (servis 2025 tidak dihitung) :: Rp 200.000
+[PASS] #8 Kartu Rata-rata per Servis = Rp 75.000 :: Rp 75.000
+[PASS] #8 Kartu Total Servis Dilakukan = 3 kali :: 3 kali
+[PASS] #8 Pencarian "cvt" (jenis servis, case-insens) -> hanya Servis CVT :: ["Servis CVT"]
+[PASS] #8 Pencarian "ngk" (di catatan) -> hanya Ganti Busi :: ["Ganti Busi"]
+[PASS] #8 Pencarian tak cocok -> 0 baris + pesan "Tidak ada servis yang cocok" :: []
+[PASS] #8 Urut Tanggal terbaru dulu: Oli, CVT, Busi :: ["Ganti Oli","Servis CVT","Ganti Busi"]
+[PASS] #8 Urut Tanggal terlama dulu: Busi, CVT, Oli :: ["Ganti Busi","Servis CVT","Ganti Oli"]
+[PASS] #8 Urut Biaya terbesar: CVT, Oli, Busi :: ["Servis CVT","Ganti Oli","Ganti Busi"]
+[PASS] #8 Urut Biaya terkecil: Busi, Oli, CVT :: ["Ganti Busi","Ganti Oli","Servis CVT"]
+[PASS] #8 Urut Kilometer terbesar: Busi(3000), CVT(2000), Oli(1100) :: ["Ganti Busi","Servis CVT","Ganti Oli"]
+[INFO] #8 file=riwayat-servis-2026-12-02.csv BOM=true isi="Jenis Servis,Tanggal,Kilometer,Biaya,Catatan\r\nGanti Oli,2026-06-15,1100,50000,Oli SPX2\r\nServis CVT,2026-03-10,2000,150000,'=cmd|' /C calc'!A0\r\nGanti Busi,2025-09-01,3000,25000,Busi NGK"
+[PASS] #8 Unduhan CSV bernama riwayat-servis-YYYY-MM-DD.csv :: riwayat-servis-2026-12-02.csv
+[PASS] #8 CSV header = Jenis Servis,Tanggal,Kilometer,Biaya,Catatan :: Jenis Servis,Tanggal,Kilometer,Biaya,Catatan
+[PASS] #8 CSV memuat 3 baris data sesuai (urutan tanggal desc) :: ["Ganti Oli,2026-06-15,1100,50000,Oli SPX2","Servis CVT,2026-03-10,2000,150000,'=cmd|' /C calc'!A0","Ganti Busi,2025-09-01,3000,25000,Busi NGK"]
+[PASS] #8 Sel berbahaya "=cmd|..." diawali tanda kutip tunggal :: Servis CVT,2026-03-10,2000,150000,'=cmd|' /C calc'!A0
+[PASS] #8 Tidak ada sel CSV yang diawali "=" mentah
+[PASS] #8 CSV terfilter ("busi") hanya header + 1 baris :: ["Jenis Servis,Tanggal,Kilometer,Biaya,Catatan","Ganti Busi,2025-09-01,3000,25000,Busi NGK"]
+[PASS] #9 PUT brand 5000 karakter -> 400 (bukan 500) :: status=400 msg=Validasi input gagal
+[PASS] #9 Brand motor tidak berubah setelah PUT ditolak :: QA-UI-W5-B
+[PASS] #9 PUT intervalDays 2147483647 -> 400 :: status=400 msg=Validasi input gagal
+[PASS] #9 PUT intervalKm 2147483648 -> 400 (tambahan) :: status=400
+[PASS] #9 DELETE /motorcycles/1abc -> 400 :: status=400 msg=ID motor tidak valid
+[PASS] #9 Jumlah motor sama sebelum/sesudah DELETE 1abc; motor id 1 tidak terhapus :: sebelum=5 sesudah=5
+[INFO] #10 3x GET /api/motorcycles berurutan: #1 200 785ms | #2 200 815ms | #3 200 1681ms
+[PASS] #10 Ketiga GET /motorcycles berstatus 200 :: [{"status":200,"ms":785},{"status":200,"ms":815},{"status":200,"ms":1681}]
+[INFO] #10 Cold start tidak bisa dipaksa; angka di atas apa adanya (bukan bukti perbaikan cold start).
+Cleanup DELETE motor buatan QA: 150026:200 150027:200 150028:200 150029:200 150030:200 ; sisa data QA di Preview=0
+Host yang diakses browser: smart-motorcycle-7akjcmajp-san-19a3.vercel.app, smart-motorcycle-du434278w-san-19a3.vercel.app
+Request ke host production (diblokir): 0
+
+RINGKASAN: 75 PASS, 4 FAIL, total 79; durasi 132 dtk
+  FAIL #3 Textarea catatan servis punya maxLength (API menerima maks 2000; target tugas 500) :: maxlength=null
+  FAIL #4 Navbar @1280px (motor bernama panjang): tidak ada scroll horizontal :: html sw=2764/cw=1280; header sw=2041/cw=992 select.min-w-0 max-w-[55vw] sm:max-w-none trunc right=2329 text="QA-UI-W5-Lxxxxxxxxxxxxxxxxxxxx" | div. right=2653 text="Ringkasan KendaraanQA-UI-W5-Lx" | div.text-xs font-bold uppercase tracking-wid right=2653 text="Ringkasan Kendaraan"
+  FAIL #7 Modal @1280: semua input form terhubung ke <label> (labels.length>0) :: [{"t":"text","n":0},{"t":"text","n":0},{"t":"number","n":0},{"t":"number","n":0}]
+  FAIL #7 Modal @375: semua input form terhubung ke <label> (labels.length>0) :: [{"t":"text","n":0},{"t":"text","n":0},{"t":"number","n":0},{"t":"number","n":0}]
