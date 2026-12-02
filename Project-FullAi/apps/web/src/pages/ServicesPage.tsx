@@ -444,6 +444,7 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
             </label>
             <textarea id="svc-field-5"
               rows={2}
+              maxLength={500}
               placeholder="Contoh: Oli SPX2 0.8L di Bengkel Resmi AHASS, ganti ring gasket"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -546,6 +547,7 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
             </label>
             <textarea id="svc-field-10"
               rows={2}
+              maxLength={500}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 resize-none"
