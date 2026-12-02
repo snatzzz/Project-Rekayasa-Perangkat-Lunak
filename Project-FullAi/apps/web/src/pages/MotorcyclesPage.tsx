@@ -6,6 +6,7 @@ import type { Motorcycle } from '../types/index.js'
 import { Modal } from '../components/Modal.js'
 import { EmptyState } from '../components/EmptyState.js'
 import { MotorcycleListGate } from '../components/MotorcycleListGate.js'
+import NumberField from '../components/NumberField.js'
 
 export const MotorcyclesPage: React.FC = () => {
   const {
@@ -281,12 +282,11 @@ export const MotorcyclesPage: React.FC = () => {
               <label htmlFor="mtr-field-3" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Tahun
               </label>
-              <input id="mtr-field-3"
-                type="number"
+              <NumberField id="mtr-field-3"
                 min="1950"
                 max={new Date().getFullYear() + 1}
                 value={year}
-                onChange={(e) => setYear(Number(e.target.value))}
+                onValueChange={setYear}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                 required
               />
@@ -296,11 +296,10 @@ export const MotorcyclesPage: React.FC = () => {
               <label htmlFor="mtr-field-4" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Kilometer Awal
               </label>
-              <input id="mtr-field-4"
-                type="number"
+              <NumberField id="mtr-field-4"
                 min="0"
                 value={currentMileage}
-                onChange={(e) => setCurrentMileage(Number(e.target.value))}
+                onValueChange={setCurrentMileage}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                 required
               />
@@ -372,12 +371,11 @@ export const MotorcyclesPage: React.FC = () => {
               <label htmlFor="mtr-field-7" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Tahun
               </label>
-              <input id="mtr-field-7"
-                type="number"
+              <NumberField id="mtr-field-7"
                 min="1950"
                 max={new Date().getFullYear() + 1}
                 value={year}
-                onChange={(e) => setYear(Number(e.target.value))}
+                onValueChange={setYear}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                 required
               />
@@ -387,11 +385,10 @@ export const MotorcyclesPage: React.FC = () => {
               <label htmlFor="mtr-field-8" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Kilometer Saat Ini
               </label>
-              <input id="mtr-field-8"
-                type="number"
+              <NumberField id="mtr-field-8"
                 min="0"
                 value={currentMileage}
-                onChange={(e) => setCurrentMileage(Number(e.target.value))}
+                onValueChange={setCurrentMileage}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                 required
               />

@@ -8,7 +8,8 @@ import { Modal } from '../components/Modal.js'
 import { TableSkeleton } from '../components/Skeleton.js'
 import { EmptyState } from '../components/EmptyState.js'
 import { MotorcycleListGate } from '../components/MotorcycleListGate.js'
-import { dateInputToISOString, toDateInputValue } from '../utils/date.js'
+import { dateInputToISOString, openDatePicker, toDateInputValue } from '../utils/date.js'
+import NumberField from '../components/NumberField.js'
 
 export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOpenAdd?: () => void }> = ({
   initialOpenAdd,
@@ -363,12 +364,11 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
               <label htmlFor="mnt-field-2" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Interval Kilometer (KM)
               </label>
-              <input id="mnt-field-2"
-                type="number"
+              <NumberField id="mnt-field-2"
                 min="1"
                 placeholder="Contoh: 2000"
                 value={intervalKm}
-                onChange={(e) => setIntervalKm(Number(e.target.value))}
+                onValueChange={setIntervalKm}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                 required
               />
@@ -378,12 +378,11 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
               <label htmlFor="mnt-field-3" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Interval Hari
               </label>
-              <input id="mnt-field-3"
-                type="number"
+              <NumberField id="mnt-field-3"
                 min="1"
                 placeholder="Contoh: 60"
                 value={intervalDays}
-                onChange={(e) => setIntervalDays(Number(e.target.value))}
+                onValueChange={setIntervalDays}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                 required
               />
@@ -395,11 +394,10 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
               <label htmlFor="mnt-field-4" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Kilometer Servis Terakhir
               </label>
-              <input id="mnt-field-4"
-                type="number"
+              <NumberField id="mnt-field-4"
                 min="0"
                 value={lastServiceMileage}
-                onChange={(e) => setLastServiceMileage(Number(e.target.value))}
+                onValueChange={setLastServiceMileage}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                 required
               />
@@ -411,6 +409,7 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
               </label>
               <input id="mnt-field-5"
                 type="date"
+                onClick={(e) => openDatePicker(e.currentTarget)}
                 value={lastServiceDate}
                 onChange={(e) => setLastServiceDate(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
@@ -470,11 +469,10 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
               <label htmlFor="mnt-field-7" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Interval Kilometer (KM)
               </label>
-              <input id="mnt-field-7"
-                type="number"
+              <NumberField id="mnt-field-7"
                 min="1"
                 value={intervalKm}
-                onChange={(e) => setIntervalKm(Number(e.target.value))}
+                onValueChange={setIntervalKm}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                 required
               />
@@ -484,11 +482,10 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
               <label htmlFor="mnt-field-8" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Interval Hari
               </label>
-              <input id="mnt-field-8"
-                type="number"
+              <NumberField id="mnt-field-8"
                 min="1"
                 value={intervalDays}
-                onChange={(e) => setIntervalDays(Number(e.target.value))}
+                onValueChange={setIntervalDays}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                 required
               />
@@ -500,11 +497,10 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
               <label htmlFor="mnt-field-9" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Kilometer Servis Terakhir
               </label>
-              <input id="mnt-field-9"
-                type="number"
+              <NumberField id="mnt-field-9"
                 min="0"
                 value={lastServiceMileage}
-                onChange={(e) => setLastServiceMileage(Number(e.target.value))}
+                onValueChange={setLastServiceMileage}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                 required
               />
@@ -516,6 +512,7 @@ export const MaintenancePage: React.FC<{ initialOpenAdd?: boolean; onResetInitia
               </label>
               <input id="mnt-field-10"
                 type="date"
+                onClick={(e) => openDatePicker(e.currentTarget)}
                 value={lastServiceDate}
                 onChange={(e) => setLastServiceDate(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"

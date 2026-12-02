@@ -11,6 +11,7 @@ import { ServicesPage } from './pages/ServicesPage.js'
 import { MaintenancePage } from './pages/MaintenancePage.js'
 import { RecommendationPage } from './pages/RecommendationPage.js'
 import { api } from './services/api.js'
+import NumberField from './components/NumberField.js'
 
 const MainContent: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<PageId>('dashboard')
@@ -161,12 +162,11 @@ const MainContent: React.FC = () => {
               <label htmlFor="newmoto-year" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Tahun
               </label>
-              <input id="newmoto-year"
-                type="number"
+              <NumberField id="newmoto-year"
                 min="1950"
                 max={new Date().getFullYear() + 1}
                 value={year}
-                onChange={(e) => setYear(Number(e.target.value))}
+                onValueChange={setYear}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                 required
               />
@@ -176,11 +176,10 @@ const MainContent: React.FC = () => {
               <label htmlFor="newmoto-mileage" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Kilometer Awal
               </label>
-              <input id="newmoto-mileage"
-                type="number"
+              <NumberField id="newmoto-mileage"
                 min="0"
                 value={currentMileage}
-                onChange={(e) => setCurrentMileage(Number(e.target.value))}
+                onValueChange={setCurrentMileage}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                 required
               />
