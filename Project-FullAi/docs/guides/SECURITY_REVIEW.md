@@ -23,7 +23,7 @@ Pemeriksaan keamanan dilakukan secara menyeluruh terhadap implementasi teknis ak
 
 | ID | Kategori | Komponen | Deskripsi Singkat | Tingkat Keparahan | Status |
 |---|---|---|---|---|---|
-| **SEC-001** | Access Control | API Endpoints | Ketiadaan mekanisme autentikasi dan otorisasi pada seluruh endpoint mutasi (CRUD). | **High** | Documented & Public Deployment Blocked |
+| **SEC-001** | Access Control | API Endpoints | Ketiadaan mekanisme autentikasi dan otorisasi pada seluruh endpoint mutasi (CRUD). | **High** | **Risiko diterima:** publik tanpa autentikasi |
 | **SEC-002** | Supply Chain | Frontend (`apps/web`) | Kerentanan high-severity pada package `vite` (v8.3.1) dan `source-map-js` (v1.2.1). | **High** | **Fixed** (via targeted npm audit fix) |
 | **SEC-003** | Error Handling | Backend (`apps/api`) | Pesan internal error (500) mengembalikan `err.message` mentah ke client tanpa filter environment. | **Medium** | **Fixed** (Sanitized in production mode) |
 | **SEC-004** | Resource Limits | Backend (`apps/api`) | Parser `express.json()` tidak memiliki konfigurasi batas ukuran request body (`limit`). | **Low** | **Fixed** (Configured to 1mb) |
@@ -35,16 +35,16 @@ Pemeriksaan keamanan dilakukan secara menyeluruh terhadap implementasi teknis ak
 ## 3. Rincian Temuan & Tindakan Perbaikan
 
 ### SEC-001: Ketiadaan Autentikasi dan Otorisasi (Access Control)
-- **Tingkat Keparahan:** High (jika terekspos ke internet publik)
+- **Tingkat Keparahan:** High (deployment saat ini sudah publik)
 - **Komponen:** Seluruh endpoint Express di `apps/api/src/routes/`
 - **Bukti / Analisis:**
-  Arsitektur MVP saat ini dirancang untuk demonstrasi lokal mata kuliah. Endpoint seperti `POST /api/motorcycles`, `PUT /api/services/:id`, dan `DELETE /api/motorcycles/:id` dapat dieksekusi oleh siapa saja tanpa verifikasi sesi, token JWT, maupun otorisasi kepemilikan data motor.
+  Arsitektur MVP saat ini dirancang untuk demonstrasi mata kuliah. Endpoint seperti `POST /api/motorcycles`, `PUT /api/services/:id`, dan `DELETE /api/motorcycles/:id` dapat dieksekusi oleh siapa saja tanpa verifikasi sesi, token JWT, maupun otorisasi kepemilikan data motor.
 - **Dampak Potensial:**
-  Jika aplikasi ini dideploy langsung ke jaringan publik (public cloud/VPS), pihak manapun dapat menambah, mengubah, atau menghapus data motor pengguna lain.
+  Karena aplikasi sudah dideploy ke jaringan publik (Vercel), pihak manapun dapat menambah, mengubah, atau menghapus data motor pengguna lain.
 - **Tindakan Korektif & Mitigasi:**
-  1. Status deployment publik ditandai secara tegas sebagai **BLOCKED** untuk lingkungan produksi publik.
-  2. Akses aplikasi dibatasi hanya untuk demonstrasi lokal (`localhost`).
-  3. Disiapkan roadmap penambahan modul autentikasi (JWT/Session) dan middleware `requireAuth` sebelum rilis publik.
+  1. **Risiko diterima:** production dan Preview sudah dapat diakses publik tanpa autentikasi; siapa pun dapat mengubah atau menghapus data. Ini diterima secara sadar untuk keperluan demonstrasi MVP.
+  2. Jangan menyimpan data sensitif atau data pengguna nyata pada deployment ini.
+  3. Roadmap penambahan modul autentikasi (JWT/Session) dan middleware `requireAuth` sebelum rilis publik.
 
 ---
 
@@ -82,7 +82,7 @@ Pemeriksaan keamanan dilakukan secara menyeluruh terhadap implementasi teknis ak
   sendError(res, message, null, 500)
   ```
 - **File Diubah:** `Project-FullAi/apps/api/src/middleware/errorHandler.ts`
-- **Hasil Retest:** 48 unit test backend tetap lulus 100%, validasi TypeScript (`npm run build`) sukses tanpa error.
+- **Hasil Retest:** seluruh unit test backend tetap lulus, validasi TypeScript (`npm run build`) sukses tanpa error.
 
 ---
 
@@ -123,7 +123,7 @@ Pemeriksaan keamanan dilakukan secara menyeluruh terhadap implementasi teknis ak
 - **File Diubah:** `Project-FullAi/apps/api/package-lock.json`
 - **Hasil Retest:**
   - `npm.cmd audit` di `apps/api` mengonfirmasi: `found 0 vulnerabilities`.
-  - 48 unit test backend (`npm.cmd test`) lulus 100%.
+  - Seluruh unit test backend (`npm.cmd test`) lulus.
   - Backend build (`npm.cmd run build`) sukses tanpa error.
 
 ---
@@ -148,7 +148,7 @@ found 0 vulnerabilities (setelah mitigasi vite@8.3.5 & source-map-js@1.2.2)
 
 | Komponen | Perintah Pengujian | Hasil | Catatan |
 |---|---|---|---|
-| API Schemas & Services | `npm.cmd test` (apps/api) | **PASS (48/48 tests)** | 7 test files lulus tanpa kegagalan |
+| API Schemas & Services | `npm.cmd test` (apps/api) | **PASS** | Seluruh test file lulus tanpa kegagalan (jalankan `npm.cmd test` untuk jumlah terkini) |
 | API TypeScript Build | `npm.cmd run build` (apps/api) | **PASS** | `tsc --noEmit` sukses (0 error) |
 | Prisma Schema | `npx.cmd prisma validate` (apps/api) | **PASS** | Skema MySQL valid |
 | Web Linting | `npm.cmd run lint` (apps/web) | **PASS** | 0 error |

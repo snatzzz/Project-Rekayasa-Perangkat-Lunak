@@ -2,17 +2,22 @@ name: P11 CI
 
 on:
   push:
-    branches: [v1.0_dev, v1.1_dev, v1.2_dev]
+    branches: [main, v1.0_dev, v1.1_dev, v1.2_dev]
   pull_request:
-    branches: [v1.0_dev, v1.1_dev, v1.2_dev]
+    branches: [main, v1.0_dev, v1.1_dev, v1.2_dev]
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 # Gating: test -> build -> deploy-preview. A failing test stops the pipeline,
 # so build and deploy-preview never run.
 jobs:
   test:
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -29,14 +34,17 @@ jobs:
       - name: Install dependencies (api)
         run: npm ci
 
-      - name: Generate Prisma client
-        run: npx prisma generate
-
       - name: Run unit tests (api)
         run: npm test
 
+      # Non-blocking: reports known high+ advisories without failing the run.
+      - name: Audit dependencies (api)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
+
   build:
     needs: test
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -61,12 +69,22 @@ jobs:
         run: npm ci
         working-directory: Project-FullAi/apps/web
 
+      - name: Lint web
+        run: npm run lint
+        working-directory: Project-FullAi/apps/web
+
       - name: Build web
         run: npm run build
         working-directory: Project-FullAi/apps/web
 
+      - name: Audit dependencies (web)
+        run: npm audit --omit=dev --audit-level=high
+        working-directory: Project-FullAi/apps/web
+        continue-on-error: true
+
   deploy-preview:
     needs: build
+    timeout-minutes: 15
     if: github.event_name == 'push' && (github.ref == 'refs/heads/v1.0_dev' || github.ref == 'refs/heads/v1.1_dev' || github.ref == 'refs/heads/v1.2_dev')
     runs-on: ubuntu-latest
     steps:

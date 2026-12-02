@@ -66,4 +66,4 @@ Status Rilis MVP: **SIAP DIDEMONSTRASIKAN (RELEASE-READY)**
 - [x] Penanganan error, validasi input, dan pencegahan regresi odometer terverifikasi.
 - [x] Tidak ada kredensial atau file `.env` yang bocor ke Git repository.
 - [x] Panduan instalasi dan operasional [HowToRun.md](../guides/HowToRun.md) telah diverifikasi.
-- [x] Naskah demonstrasi [DEMO_SCRIPT.md](./DEMO_SCRIPT.md) telah disiapkan.
+- [ ] Naskah demonstrasi `DEMO_SCRIPT.md`: dihapus dari repositori, belum tersedia.
