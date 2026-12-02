@@ -6,6 +6,7 @@ import type { MileageRecord } from '../types/index.js'
 import { TableSkeleton } from '../components/Skeleton.js'
 import { EmptyState } from '../components/EmptyState.js'
 import { dateInputToISOString, toDateInputValue } from '../utils/date.js'
+import { formatKmDelta } from '../utils/format.js'
 
 export const MileagePage: React.FC = () => {
   const { activeMotorcycle, refreshMotorcycles, showToast } = useMotorcycle()
@@ -228,7 +229,11 @@ export const MileagePage: React.FC = () => {
                       </td>
                       <td className="py-3 px-4 font-mono text-xs">
                         {diff !== null ? (
-                          <span className="text-slate-300">+{diff.toLocaleString()} KM</span>
+                          <span className={diff < 0 ? 'text-rose-400 font-bold' : 'text-slate-300'}>
+                            {diff < 0 && <span aria-hidden="true">⚠ </span>}
+                            {formatKmDelta(diff)}
+                            {diff < 0 && <span className="ml-1 text-[10px] uppercase">(anomali)</span>}
+                          </span>
                         ) : (
                           <span className="text-slate-400 italic">Pencatatan awal</span>
                         )}
