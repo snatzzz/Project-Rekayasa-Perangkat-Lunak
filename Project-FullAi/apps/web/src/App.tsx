@@ -127,10 +127,10 @@ const MainContent: React.FC = () => {
           )}
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="newmoto-brand" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
               Merk Motor
             </label>
-            <input
+            <input id="newmoto-brand"
               type="text"
               maxLength={191}
               placeholder="Contoh: Honda, Yamaha, Suzuki, Kawasaki"
@@ -142,10 +142,10 @@ const MainContent: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="newmoto-model" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
               Model Motor
             </label>
-            <input
+            <input id="newmoto-model"
               type="text"
               maxLength={191}
               placeholder="Contoh: Vario 160, NMAX 155, Aerox, Beat"
@@ -158,10 +158,10 @@ const MainContent: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="newmoto-year" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Tahun
               </label>
-              <input
+              <input id="newmoto-year"
                 type="number"
                 min="1950"
                 max={new Date().getFullYear() + 1}
@@ -173,10 +173,10 @@ const MainContent: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label htmlFor="newmoto-mileage" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Kilometer Awal
               </label>
-              <input
+              <input id="newmoto-mileage"
                 type="number"
                 min="0"
                 value={currentMileage}
