@@ -21,7 +21,16 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   }
 
   const res = await fetch(url, { ...options, headers })
-  const json: ApiResponse<T> = await res.json()
+  let json: ApiResponse<T>
+  try {
+    json = await res.json()
+  } catch {
+    throw new Error(
+      res.status === 503
+        ? 'Server sedang menyiapkan database. Coba lagi sebentar lagi.'
+        : 'Server mengirim respons yang tidak dapat dibaca. Coba lagi.'
+    )
+  }
 
   if (!res.ok || !json.success) {
     const errorDetails = Array.isArray(json.error) ? json.error.join(', ') : ''
