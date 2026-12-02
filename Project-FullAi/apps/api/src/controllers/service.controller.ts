@@ -3,10 +3,22 @@ import prisma from '../utils/prisma.js'
 import { sendSuccess, sendError } from '../utils/response.js'
 import { createServiceSchema, updateServiceSchema } from '../schemas/service.schema.js'
 
+// Words shorter than this carry no meaning on their own ("a", "di"), so they never match by themselves.
+const MIN_MATCH_WORD_LENGTH = 3
+
+function typeWords(value: string): string[] {
+  return value.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+}
+
+// Exact (normalized) match, or every meaningful word of the shorter type appears in the longer one.
+// Replaces two-way substring `includes`, where "a" matched "Ganti Oli".
 function serviceTypeMatches(serviceType: string, scheduleType: string): boolean {
-  const a = serviceType.toLowerCase().trim()
-  const b = scheduleType.toLowerCase().trim()
-  return a.includes(b) || b.includes(a)
+  const a = typeWords(serviceType)
+  const b = typeWords(scheduleType)
+  if (a.length > 0 && a.join(' ') === b.join(' ')) return true
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a]
+  const meaningful = short.filter((w) => w.length >= MIN_MATCH_WORD_LENGTH)
+  return meaningful.length > 0 && meaningful.every((w) => long.includes(w))
 }
 
 export async function getServices(req: Request, res: Response, next: NextFunction): Promise<void> {

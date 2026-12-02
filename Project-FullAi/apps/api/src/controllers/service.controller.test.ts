@@ -205,6 +205,29 @@ describe('createService', () => {
     assert.equal(updateSchedule.mock.callCount(), 0)
   })
 
+  test('does not let a one-letter service type reset an unrelated schedule', async () => {
+    stubPrisma('motorcycle', 'findUnique', async () => makeMotorcycle({ currentMileage: 10000 }))
+    stubPrisma('serviceHistory', 'create', async () => makeService({ serviceType: 'a' }))
+    stubPrisma('maintenanceSchedule', 'findMany', async () => [makeSchedule({ maintenanceType: 'Ganti Oli' })])
+    const updateSchedule = stubPrisma('maintenanceSchedule', 'update', async () => makeSchedule())
+
+    const { res } = await invoke(createService, { params: { id: '1' }, body: validServiceBody({ serviceType: 'a' }) })
+
+    assert.equal(res.statusCode, 201)
+    assert.equal(updateSchedule.mock.callCount(), 0)
+  })
+
+  test('does not match a schedule that merely shares a substring with the service type', async () => {
+    stubPrisma('motorcycle', 'findUnique', async () => makeMotorcycle({ currentMileage: 10000 }))
+    stubPrisma('serviceHistory', 'create', async () => makeService({ serviceType: 'Ganti Oli' }))
+    stubPrisma('maintenanceSchedule', 'findMany', async () => [makeSchedule({ maintenanceType: 'Gan' })])
+    const updateSchedule = stubPrisma('maintenanceSchedule', 'update', async () => makeSchedule())
+
+    await invoke(createService, { params: { id: '1' }, body: validServiceBody() })
+
+    assert.equal(updateSchedule.mock.callCount(), 0)
+  })
+
   test('syncs only the first schedule whose type matches case-insensitively', async () => {
     stubPrisma('motorcycle', 'findUnique', async () => makeMotorcycle({ currentMileage: 10000 }))
     const service = makeService({ serviceType: 'Ganti Oli Mesin' })
