@@ -61,7 +61,10 @@ if (isDev) {
   message = 'Terjadi kesalahan pada layanan';
 }
 
+  let statusCode = 500
   if (err instanceof Prisma.PrismaClientInitializationError) {
+    // A cold or sleeping database is transient: 503 tells the client the request can be retried
+    statusCode = 503
     message = 'Gagal inisialisasi koneksi database: ' + (err.errorCode || 'NO_CODE')
     // Details name the DB host and user: only expose them outside production
     errorDetails = isDev
@@ -76,5 +79,5 @@ if (isDev) {
     errorDetails = isDev ? [err.message ? err.message.split('\n')[0] : 'Error'] : null
   }
 
-  sendError(res, message, errorDetails, 500)
+  sendError(res, message, errorDetails, statusCode)
 }

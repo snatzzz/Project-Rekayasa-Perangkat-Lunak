@@ -1,34 +1,38 @@
 import { PrismaClient } from '@prisma/client'
-import { PrismaTiDBCloud } from '@tidbcloud/prisma-adapter'
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
 }
 
-function createPrismaClient(): PrismaClient {
-  const rawUrl = process.env.DATABASE_URL || ''
-  // Ensure TiDB Cloud connection forces TLS. If the URL already has query parameters, append with '&', otherwise with '?'
-  const dbUrl = rawUrl.includes('sslaccept=')
-    ? rawUrl
-    : rawUrl.includes('?')
-    ? `${rawUrl}&sslaccept=strict`
-    : `${rawUrl}?sslaccept=strict`
+// Remote (TiDB Cloud) connections need strict TLS, one connection per serverless instance and
+// enough time for a sleeping cluster to wake up. Parameters already present in the URL win.
+const REMOTE_PARAMS: Array<[string, string]> = [
+  ['sslaccept', 'strict'],
+  ['connection_limit', '1'],
+  ['connect_timeout', '15'],
+  ['pool_timeout', '15'],
+]
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1'])
 
-  // If connected to TiDB Cloud (gateway / prod.aws.tidbcloud.com or port 4000)
-  if (dbUrl.includes('tidbcloud.com') || dbUrl.includes(':4000')) {
-    try {
-      const adapter = new PrismaTiDBCloud({ url: dbUrl }) as any
-      return new PrismaClient({
-        adapter,
-        log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
-      })
-    } catch (adapterErr) {
-      console.warn('TiDB adapter initialization failed, falling back to standard client:', adapterErr)
-    }
+export function buildDatasourceUrl(rawUrl: string): string {
+  let host: string
+  try {
+    host = new URL(rawUrl).hostname
+  } catch {
+    return rawUrl
   }
+  if (LOCAL_HOSTS.has(host)) return rawUrl
 
-  // Standard TCP client for local MySQL (Docker) and non-TiDB setups
+  const query = rawUrl.includes('?') ? rawUrl.slice(rawUrl.indexOf('?') + 1) : ''
+  const present = new Set(query.split('&').map((pair) => pair.split('=')[0]))
+  const missing = REMOTE_PARAMS.filter(([key]) => !present.has(key)).map(([key, value]) => `${key}=${value}`)
+  if (missing.length === 0) return rawUrl
+  return `${rawUrl}${rawUrl.includes('?') ? '&' : '?'}${missing.join('&')}`
+}
+
+export function createPrismaClient(rawUrl = process.env.DATABASE_URL || ''): PrismaClient {
   return new PrismaClient({
+    ...(rawUrl ? { datasourceUrl: buildDatasourceUrl(rawUrl) } : {}),
     log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
   })
 }
