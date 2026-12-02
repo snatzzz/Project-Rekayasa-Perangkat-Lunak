@@ -14,12 +14,13 @@ const mileageSchema = z.preprocess(
   z.coerce
     .number()
     .int()
-    .min(0, 'Kilometer saat ini tidak boleh bernilai negatif'),
+    .min(0, 'Kilometer saat ini tidak boleh bernilai negatif')
+    .max(2147483647, 'Kilometer terlalu besar'),
 )
 
 export const createMotorcycleSchema = z.object({
-  brand: z.string().trim().min(1, 'Merk motor wajib diisi'),
-  model: z.string().trim().min(1, 'Model motor wajib diisi'),
+  brand: z.string().trim().min(1, 'Merk motor wajib diisi').max(191, 'Merk motor maksimal 191 karakter'),
+  model: z.string().trim().min(1, 'Model motor wajib diisi').max(191, 'Model motor maksimal 191 karakter'),
   year: z.coerce
     .number()
     .int()
@@ -33,8 +34,8 @@ export const createMotorcycleSchema = z.object({
 
 export const updateMotorcycleSchema = z
   .object({
-    brand: z.string().trim().min(1, 'Merk motor wajib diisi').optional(),
-    model: z.string().trim().min(1, 'Model motor wajib diisi').optional(),
+    brand: z.string().trim().min(1, 'Merk motor wajib diisi').max(191, 'Merk motor maksimal 191 karakter').optional(),
+    model: z.string().trim().min(1, 'Model motor wajib diisi').max(191, 'Model motor maksimal 191 karakter').optional(),
     year: z.coerce
       .number()
       .int()

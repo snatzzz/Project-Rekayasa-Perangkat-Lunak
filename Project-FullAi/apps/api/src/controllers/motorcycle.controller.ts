@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from 'express'
 import prisma from '../utils/prisma.js'
 import { sendSuccess, sendError } from '../utils/response.js'
+import { parseId } from '../utils/parseId.js'
 import { createMotorcycleSchema, updateMotorcycleSchema } from '../schemas/motorcycle.schema.js'
 
 export async function getAllMotorcycles(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -25,8 +26,8 @@ export async function getAllMotorcycles(req: Request, res: Response, next: NextF
 
 export async function getMotorcycleById(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const id = parseInt(req.params.id as string, 10)
-    if (isNaN(id) || id <= 0) {
+    const id = parseId(req.params.id)
+    if (id === null) {
       sendError(res, 'ID motor tidak valid', null, 400)
       return
     }
@@ -74,8 +75,8 @@ export async function createMotorcycle(req: Request, res: Response, next: NextFu
 
 export async function updateMotorcycle(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const id = parseInt(req.params.id as string, 10)
-    if (isNaN(id) || id <= 0) {
+    const id = parseId(req.params.id)
+    if (id === null) {
       sendError(res, 'ID motor tidak valid', null, 400)
       return
     }
@@ -122,8 +123,8 @@ export async function updateMotorcycle(req: Request, res: Response, next: NextFu
 
 export async function deleteMotorcycle(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const id = parseInt(req.params.id as string, 10)
-    if (isNaN(id) || id <= 0) {
+    const id = parseId(req.params.id)
+    if (id === null) {
       sendError(res, 'ID motor tidak valid', null, 400)
       return
     }

@@ -188,3 +188,10 @@ test('BUG: rejects boolean recordedAt instead of coercing it to the Unix epoch',
 
   assert.equal(result.success, false)
 })
+
+// P13-03 (#3): values beyond the DB columns answered 500 instead of 400
+test('P13-03: rejects mileage above INT and recordedAt in year 0001', () => {
+  assert.equal(createMileageSchema.safeParse({ mileage: 2147483648 }).success, false)
+  assert.equal(createMileageSchema.safeParse({ mileage: 2147483647 }).success, true)
+  assert.equal(createMileageSchema.safeParse({ mileage: 100, recordedAt: '0001-01-01' }).success, false)
+})

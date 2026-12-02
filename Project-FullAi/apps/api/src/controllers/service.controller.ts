@@ -1,12 +1,13 @@
 import type { Request, Response, NextFunction } from 'express'
 import prisma from '../utils/prisma.js'
 import { sendSuccess, sendError } from '../utils/response.js'
+import { parseId } from '../utils/parseId.js'
 import { createServiceSchema, updateServiceSchema } from '../schemas/service.schema.js'
 
 export async function getServices(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const motorcycleId = parseInt(req.params.id as string, 10)
-    if (isNaN(motorcycleId) || motorcycleId <= 0) {
+    const motorcycleId = parseId(req.params.id)
+    if (motorcycleId === null) {
       sendError(res, 'ID motor tidak valid', null, 400)
       return
     }
@@ -33,8 +34,8 @@ export async function getServices(req: Request, res: Response, next: NextFunctio
 
 export async function createService(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const motorcycleId = parseInt(req.params.id as string, 10)
-    if (isNaN(motorcycleId) || motorcycleId <= 0) {
+    const motorcycleId = parseId(req.params.id)
+    if (motorcycleId === null) {
       sendError(res, 'ID motor tidak valid', null, 400)
       return
     }
@@ -138,8 +139,8 @@ export async function createService(req: Request, res: Response, next: NextFunct
 
 export async function updateService(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const id = parseInt(req.params.id as string, 10)
-    if (isNaN(id) || id <= 0) {
+    const id = parseId(req.params.id)
+    if (id === null) {
       sendError(res, 'ID riwayat servis tidak valid', null, 400)
       return
     }
@@ -220,8 +221,8 @@ export async function updateService(req: Request, res: Response, next: NextFunct
 
 export async function deleteService(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const id = parseInt(req.params.id as string, 10)
-    if (isNaN(id) || id <= 0) {
+    const id = parseId(req.params.id)
+    if (id === null) {
       sendError(res, 'ID riwayat servis tidak valid', null, 400)
       return
     }

@@ -1,12 +1,13 @@
 import type { Request, Response, NextFunction } from 'express'
 import prisma from '../utils/prisma.js'
 import { sendSuccess, sendError } from '../utils/response.js'
+import { parseId } from '../utils/parseId.js'
 import { createMileageSchema } from '../schemas/mileage.schema.js'
 
 export async function getMileageRecords(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const motorcycleId = parseInt(req.params.id as string, 10)
-    if (isNaN(motorcycleId) || motorcycleId <= 0) {
+    const motorcycleId = parseId(req.params.id)
+    if (motorcycleId === null) {
       sendError(res, 'ID motor tidak valid', null, 400)
       return
     }
@@ -36,8 +37,8 @@ export async function getMileageRecords(req: Request, res: Response, next: NextF
 
 export async function addMileageRecord(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const motorcycleId = parseInt(req.params.id as string, 10)
-    if (isNaN(motorcycleId) || motorcycleId <= 0) {
+    const motorcycleId = parseId(req.params.id)
+    if (motorcycleId === null) {
       sendError(res, 'ID motor tidak valid', null, 400)
       return
     }

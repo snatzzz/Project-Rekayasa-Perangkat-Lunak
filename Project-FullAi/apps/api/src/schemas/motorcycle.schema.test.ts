@@ -194,3 +194,18 @@ test('rejects partial update with year below 1950', () => {
 
   assert.equal(result.success, false)
 })
+
+// P13-03 (#3): values beyond the DB columns answered 500 instead of 400
+test('P13-03: rejects brand/model longer than 191 characters', () => {
+  const long = 'a'.repeat(192)
+  assert.equal(createMotorcycleSchema.safeParse({ ...validMotorcycle, brand: long }).success, false)
+  assert.equal(createMotorcycleSchema.safeParse({ ...validMotorcycle, model: long }).success, false)
+  assert.equal(updateMotorcycleSchema.safeParse({ brand: long }).success, false)
+  assert.equal(createMotorcycleSchema.safeParse({ ...validMotorcycle, brand: 'a'.repeat(191) }).success, true)
+})
+
+test('P13-03: rejects currentMileage above the INT column limit', () => {
+  assert.equal(createMotorcycleSchema.safeParse({ ...validMotorcycle, currentMileage: 2147483648 }).success, false)
+  assert.equal(updateMotorcycleSchema.safeParse({ currentMileage: 2147483648 }).success, false)
+  assert.equal(updateMotorcycleSchema.safeParse({ currentMileage: 2147483647 }).success, true)
+})

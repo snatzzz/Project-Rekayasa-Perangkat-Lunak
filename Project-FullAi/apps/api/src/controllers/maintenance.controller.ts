@@ -1,13 +1,14 @@
 import type { Request, Response, NextFunction } from 'express'
 import prisma from '../utils/prisma.js'
 import { sendSuccess, sendError } from '../utils/response.js'
+import { parseId } from '../utils/parseId.js'
 import { createMaintenanceSchema, updateMaintenanceSchema } from '../schemas/maintenance.schema.js'
 import { calculateMaintenanceStatus } from '../services/maintenanceCalculation.service.js'
 
 export async function getMaintenanceSchedules(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const motorcycleId = parseInt(req.params.id as string, 10)
-    if (isNaN(motorcycleId) || motorcycleId <= 0) {
+    const motorcycleId = parseId(req.params.id)
+    if (motorcycleId === null) {
       sendError(res, 'ID motor tidak valid', null, 400)
       return
     }
@@ -41,8 +42,8 @@ export async function getMaintenanceSchedules(req: Request, res: Response, next:
 
 export async function createMaintenanceSchedule(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const motorcycleId = parseInt(req.params.id as string, 10)
-    if (isNaN(motorcycleId) || motorcycleId <= 0) {
+    const motorcycleId = parseId(req.params.id)
+    if (motorcycleId === null) {
       sendError(res, 'ID motor tidak valid', null, 400)
       return
     }
@@ -95,8 +96,8 @@ export async function createMaintenanceSchedule(req: Request, res: Response, nex
 
 export async function updateMaintenanceSchedule(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const id = parseInt(req.params.id as string, 10)
-    if (isNaN(id) || id <= 0) {
+    const id = parseId(req.params.id)
+    if (id === null) {
       sendError(res, 'ID maintenance tidak valid', null, 400)
       return
     }
@@ -155,8 +156,8 @@ export async function updateMaintenanceSchedule(req: Request, res: Response, nex
 
 export async function deleteMaintenanceSchedule(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const id = parseInt(req.params.id as string, 10)
-    if (isNaN(id) || id <= 0) {
+    const id = parseId(req.params.id)
+    if (id === null) {
       sendError(res, 'ID maintenance tidak valid', null, 400)
       return
     }

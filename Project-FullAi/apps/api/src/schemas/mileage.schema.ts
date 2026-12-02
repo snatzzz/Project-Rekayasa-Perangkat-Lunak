@@ -16,7 +16,8 @@ const mileageValueSchema = z.preprocess(
   z.coerce
     .number({ message: 'Kilometer harus berupa angka yang valid' })
     .int('Kilometer harus berupa bilangan bulat')
-    .min(0, 'Kilometer tidak boleh bernilai negatif'),
+    .min(0, 'Kilometer tidak boleh bernilai negatif')
+    .max(2147483647, 'Kilometer terlalu besar'),
 )
 
 const recordedAtSchema = z.preprocess(
@@ -32,6 +33,7 @@ const recordedAtSchema = z.preprocess(
   },
   z.coerce
     .date({ message: 'Format tanggal pencatatan tidak valid' })
+    .min(new Date('1950-01-01T00:00:00.000Z'), 'Tanggal tidak boleh sebelum tahun 1950')
     .optional(),
 )
 

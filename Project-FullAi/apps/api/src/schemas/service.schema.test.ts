@@ -196,3 +196,24 @@ test('BUG: rejects empty string mileage instead of coercing it to zero', () => {
 
   assert.equal(result.success, false)
 })
+
+// P13-03 (#3): values beyond the DB columns answered 500 (or stored absurd costs)
+test('P13-03: rejects serviceType over 191 and notes over 2000 characters', () => {
+  assert.equal(createServiceSchema.safeParse({ ...validService, serviceType: 'a'.repeat(192) }).success, false)
+  assert.equal(createServiceSchema.safeParse({ ...validService, notes: 'a'.repeat(2001) }).success, false)
+  assert.equal(updateServiceSchema.safeParse({ notes: 'a'.repeat(2001) }).success, false)
+  assert.equal(createServiceSchema.safeParse({ ...validService, notes: 'a'.repeat(2000) }).success, true)
+})
+
+test('P13-03: rejects mileage above INT and cost above 1e9', () => {
+  assert.equal(createServiceSchema.safeParse({ ...validService, mileage: 2147483648 }).success, false)
+  assert.equal(createServiceSchema.safeParse({ ...validService, cost: 1e308 }).success, false)
+  assert.equal(updateServiceSchema.safeParse({ cost: 1e9 + 1 }).success, false)
+  assert.equal(createServiceSchema.safeParse({ ...validService, cost: 1e9 }).success, true)
+})
+
+test('P13-03: rejects service dates before 1950 such as year 0001 or negative years', () => {
+  assert.equal(createServiceSchema.safeParse({ ...validService, serviceDate: '0001-01-01' }).success, false)
+  assert.equal(createServiceSchema.safeParse({ ...validService, serviceDate: '-000100-01-01' }).success, false)
+  assert.equal(updateServiceSchema.safeParse({ serviceDate: '1949-12-31' }).success, false)
+})
