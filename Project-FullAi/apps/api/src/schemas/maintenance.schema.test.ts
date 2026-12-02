@@ -189,3 +189,15 @@ test('BUG: rejects empty string lastServiceMileage instead of coercing it to zer
 
   assert.equal(result.success, false)
 })
+
+// P13-02 (#2): an unbounded intervalDays produced an Invalid Date and 500s on every read
+test('P13-02: rejects intervalDays above 3650 on create and update', () => {
+  assert.equal(createMaintenanceSchema.safeParse({ ...validMaintenance, intervalDays: 2147483647 }).success, false)
+  assert.equal(createMaintenanceSchema.safeParse({ ...validMaintenance, intervalDays: 3651 }).success, false)
+  assert.equal(updateMaintenanceSchema.safeParse({ intervalDays: 2147483647 }).success, false)
+})
+
+test('P13-02: accepts intervalDays of exactly 3650 (upper boundary)', () => {
+  assert.equal(createMaintenanceSchema.safeParse({ ...validMaintenance, intervalDays: 3650 }).success, true)
+  assert.equal(updateMaintenanceSchema.safeParse({ intervalDays: 3650 }).success, true)
+})

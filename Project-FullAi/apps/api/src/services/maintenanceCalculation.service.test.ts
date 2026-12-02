@@ -208,3 +208,23 @@ test('defaults the reference date to the current time when not provided', () => 
   assert.equal(result.remainingDays, 50)
   assert.equal(result.status, 'UPCOMING')
 })
+
+// P13-02 (#2): rows saved before the schema limit existed must not break every read with a RangeError
+test('P13-02: a huge intervalDays does not throw and yields a valid nextDate', () => {
+  const result = calculateMaintenanceStatus({ ...baseSchedule, intervalDays: 2147483647 }, 10500, refDate)
+
+  assert.ok(!Number.isNaN(Date.parse(result.nextDate)))
+  assert.ok(Number.isFinite(result.remainingDays))
+  assert.equal(result.status, 'UPCOMING')
+})
+
+test('P13-02: an invalid lastServiceDate does not throw and is treated as due', () => {
+  const result = calculateMaintenanceStatus(
+    { ...baseSchedule, lastServiceDate: new Date('invalid') },
+    10500,
+    refDate
+  )
+
+  assert.ok(!Number.isNaN(Date.parse(result.nextDate)))
+  assert.equal(result.status, 'OVERDUE')
+})
