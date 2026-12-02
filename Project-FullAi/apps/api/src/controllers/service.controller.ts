@@ -3,6 +3,12 @@ import prisma from '../utils/prisma.js'
 import { sendSuccess, sendError } from '../utils/response.js'
 import { createServiceSchema, updateServiceSchema } from '../schemas/service.schema.js'
 
+function serviceTypeMatches(serviceType: string, scheduleType: string): boolean {
+  const a = serviceType.toLowerCase().trim()
+  const b = scheduleType.toLowerCase().trim()
+  return a.includes(b) || b.includes(a)
+}
+
 export async function getServices(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const motorcycleId = parseInt(req.params.id as string, 10)
@@ -100,14 +106,14 @@ export async function createService(req: Request, res: Response, next: NextFunct
       where: { motorcycleId },
     })
 
-    const normalizedServiceType = validated.serviceType.toLowerCase().trim()
     let syncedSchedule = null
 
     for (const schedule of schedules) {
-      const normalizedScheduleType = schedule.maintenanceType.toLowerCase().trim()
+      // Never roll a schedule back to an older service (backdated entry).
       if (
-        normalizedServiceType.includes(normalizedScheduleType) ||
-        normalizedScheduleType.includes(normalizedServiceType)
+        serviceTypeMatches(validated.serviceType, schedule.maintenanceType) &&
+        new Date(validated.serviceDate).getTime() >= new Date(schedule.lastServiceDate).getTime() &&
+        validated.mileage >= schedule.lastServiceMileage
       ) {
         syncedSchedule = await prisma.maintenanceSchedule.update({
           where: { id: schedule.id },
@@ -189,13 +195,9 @@ export async function updateService(req: Request, res: Response, next: NextFunct
       const schedules = await prisma.maintenanceSchedule.findMany({
         where: { motorcycleId: existing.motorcycleId },
       })
-      const normalizedServiceType = updated.serviceType.toLowerCase().trim()
 
       for (const schedule of schedules) {
-        const normalizedScheduleType = schedule.maintenanceType.toLowerCase().trim()
-        const typeMatches =
-          normalizedServiceType.includes(normalizedScheduleType) ||
-          normalizedScheduleType.includes(normalizedServiceType)
+        const typeMatches = serviceTypeMatches(updated.serviceType, schedule.maintenanceType)
         const isSourceOrNewer =
           schedule.lastServiceMileage === existing.mileage || updated.mileage >= schedule.lastServiceMileage
 

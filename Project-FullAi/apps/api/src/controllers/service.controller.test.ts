@@ -174,14 +174,45 @@ describe('createService', () => {
     assert.equal(createRecord.mock.callCount(), 0)
   })
 
+  test('does not roll a schedule back when the backdated service is older than the schedule last service date', async () => {
+    stubPrisma('motorcycle', 'findUnique', async () => makeMotorcycle({ currentMileage: 10000 }))
+    stubPrisma('serviceHistory', 'create', async () => makeService())
+    stubPrisma('maintenanceSchedule', 'findMany', async () => [
+      makeSchedule({ lastServiceMileage: 9500, lastServiceDate: daysAgo(2) }),
+    ])
+    const updateSchedule = stubPrisma('maintenanceSchedule', 'update', async () => makeSchedule())
+
+    const { res } = await invoke(createService, {
+      params: { id: '1' },
+      body: validServiceBody({ serviceDate: daysAgo(40).toISOString(), mileage: 10000 }),
+    })
+
+    assert.equal(res.statusCode, 201)
+    assert.equal(updateSchedule.mock.callCount(), 0)
+    assert.equal(res.body.data.syncedSchedule, null)
+  })
+
+  test('does not sync a schedule when service mileage is lower than the schedule last service mileage', async () => {
+    stubPrisma('motorcycle', 'findUnique', async () => makeMotorcycle({ currentMileage: 10000 }))
+    stubPrisma('serviceHistory', 'create', async () => makeService())
+    stubPrisma('maintenanceSchedule', 'findMany', async () => [
+      makeSchedule({ lastServiceMileage: 10500, lastServiceDate: daysAgo(60) }),
+    ])
+    const updateSchedule = stubPrisma('maintenanceSchedule', 'update', async () => makeSchedule())
+
+    await invoke(createService, { params: { id: '1' }, body: validServiceBody({ mileage: 10000 }) })
+
+    assert.equal(updateSchedule.mock.callCount(), 0)
+  })
+
   test('syncs only the first schedule whose type matches case-insensitively', async () => {
     stubPrisma('motorcycle', 'findUnique', async () => makeMotorcycle({ currentMileage: 10000 }))
     const service = makeService({ serviceType: 'Ganti Oli Mesin' })
     stubPrisma('serviceHistory', 'create', async () => service)
     stubPrisma('maintenanceSchedule', 'findMany', async () => [
-      makeSchedule({ id: 1, maintenanceType: 'Servis CVT' }),
-      makeSchedule({ id: 2, maintenanceType: 'ganti oli' }),
-      makeSchedule({ id: 3, maintenanceType: 'Oli' }),
+      makeSchedule({ id: 1, maintenanceType: 'Servis CVT', lastServiceDate: daysAgo(5) }),
+      makeSchedule({ id: 2, maintenanceType: 'ganti oli', lastServiceDate: daysAgo(5) }),
+      makeSchedule({ id: 3, maintenanceType: 'Oli', lastServiceDate: daysAgo(5) }),
     ])
     const synced = makeSchedule({ id: 2, maintenanceType: 'ganti oli' })
     const updateSchedule = stubPrisma('maintenanceSchedule', 'update', async () => synced)
