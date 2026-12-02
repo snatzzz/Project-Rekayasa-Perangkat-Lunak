@@ -25,10 +25,11 @@ export function stubPrisma(model: Model, op: string, impl: AnyFn) {
   return patch((prisma as unknown as Record<string, Record<string, unknown>>)[model], op, impl)
 }
 
-// Resolves array-style transactions with the (already stubbed) operation results.
+// Resolves array-style transactions with the (already stubbed) operation results, and runs
+// interactive transactions against the (stubbed) client itself.
 export function stubTransaction() {
-  return patch(prisma as unknown as Record<string, unknown>, '$transaction', async (ops: unknown[]) =>
-    Promise.all(ops)
+  return patch(prisma as unknown as Record<string, unknown>, '$transaction', async (ops: unknown) =>
+    typeof ops === 'function' ? ops(prisma) : Promise.all(ops as unknown[])
   )
 }
 

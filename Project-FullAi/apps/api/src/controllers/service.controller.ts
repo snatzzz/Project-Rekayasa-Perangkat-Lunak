@@ -68,33 +68,35 @@ export async function createService(req: Request, res: Response, next: NextFunct
       return
     }
 
-    // 2. Create the service history
-    const service = await prisma.serviceHistory.create({
-      data: {
-        motorcycleId,
-        serviceType: validated.serviceType,
-        serviceDate: validated.serviceDate,
-        mileage: validated.mileage,
-        cost: validated.cost,
-        notes: validated.notes ?? null,
-      },
-    })
-
-    // 2. If service mileage is greater than current motorcycle mileage, update motorcycle currentMileage
-    if (validated.mileage > motorcycle.currentMileage) {
-      await prisma.motorcycle.update({
-        where: { id: motorcycleId },
-        data: { currentMileage: validated.mileage },
-      })
-      // Also record mileage
-      await prisma.mileageRecord.create({
+    // 2. Create the service history and, if service mileage is greater than the current motorcycle
+    // mileage, raise currentMileage and record it: all in one transaction so nothing is half-written
+    const [service] = await prisma.$transaction([
+      prisma.serviceHistory.create({
         data: {
           motorcycleId,
+          serviceType: validated.serviceType,
+          serviceDate: validated.serviceDate,
           mileage: validated.mileage,
-          recordedAt: validated.serviceDate,
+          cost: validated.cost,
+          notes: validated.notes ?? null,
         },
-      })
-    }
+      }),
+      ...(validated.mileage > motorcycle.currentMileage
+        ? [
+            prisma.motorcycle.update({
+              where: { id: motorcycleId },
+              data: { currentMileage: validated.mileage },
+            }),
+            prisma.mileageRecord.create({
+              data: {
+                motorcycleId,
+                mileage: validated.mileage,
+                recordedAt: validated.serviceDate,
+              },
+            }),
+          ]
+        : []),
+    ])
 
     // 3. Check for matching MaintenanceSchedule
     const schedules = await prisma.maintenanceSchedule.findMany({

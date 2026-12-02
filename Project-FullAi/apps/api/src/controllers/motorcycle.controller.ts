@@ -99,21 +99,27 @@ export async function updateMotorcycle(req: Request, res: Response, next: NextFu
       return
     }
 
-    const updated = await prisma.motorcycle.update({
-      where: { id },
-      data: validated,
-    })
-
-    // If currentMileage was updated, record this in mileageRecords for consistency
-    if (validated.currentMileage !== undefined && validated.currentMileage !== existing.currentMileage) {
-      await prisma.mileageRecord.create({
-        data: {
-          motorcycleId: id,
-          mileage: validated.currentMileage,
-          recordedAt: new Date(),
-        },
-      })
-    }
+    // If currentMileage changed, record it in mileageRecords in the same transaction so the km
+    // never changes without its history entry
+    const mileageChanged =
+      validated.currentMileage !== undefined && validated.currentMileage !== existing.currentMileage
+    const [updated] = await prisma.$transaction([
+      prisma.motorcycle.update({
+        where: { id },
+        data: validated,
+      }),
+      ...(mileageChanged
+        ? [
+            prisma.mileageRecord.create({
+              data: {
+                motorcycleId: id,
+                mileage: validated.currentMileage as number,
+                recordedAt: new Date(),
+              },
+            }),
+          ]
+        : []),
+    ])
 
     sendSuccess(res, 'Data motor berhasil diperbarui', updated)
   } catch (err) {
