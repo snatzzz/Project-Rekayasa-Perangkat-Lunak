@@ -14,3 +14,13 @@ export function toDateInputValue(date: Date = new Date()): string {
 export function dateInputToISOString(value: string): string {
   return value === toDateInputValue() ? new Date().toISOString() : new Date(value).toISOString()
 }
+
+// Buka kalender bawaan browser saat kolom tanggal diklik. Tanpa ini, kalender hanya muncul lewat ikon kecil
+// dan format tampilan mengikuti bahasa browser (mis. mm/dd/yyyy). Aman dipanggil di browser lama.
+export function openDatePicker(input: { showPicker?: () => void }): void {
+  try {
+    input.showPicker?.()
+  } catch {
+    // showPicker gagal (mis. kolom nonaktif atau tanpa interaksi pengguna): kolom tetap bisa diisi manual.
+  }
+}

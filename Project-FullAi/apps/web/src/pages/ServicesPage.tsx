@@ -7,10 +7,11 @@ import { Modal } from '../components/Modal.js'
 import { TableSkeleton } from '../components/Skeleton.js'
 import { EmptyState } from '../components/EmptyState.js'
 import { MotorcycleListGate } from '../components/MotorcycleListGate.js'
-import { dateInputToISOString, toDateInputValue } from '../utils/date.js'
+import { dateInputToISOString, openDatePicker, toDateInputValue } from '../utils/date.js'
 import { servicesToCsv, downloadCsv } from '../utils/serviceCsv.js'
 import { summarizeServiceCost, formatRupiah } from '../utils/serviceCost.js'
 import { filterAndSortServices, type ServiceSortKey, type SortDirection } from '../utils/serviceFilter.js'
+import NumberField from '../components/NumberField.js'
 
 export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOpenAdd?: () => void }> = ({
   initialOpenAdd,
@@ -401,6 +402,7 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
               </label>
               <input id="svc-field-2"
                 type="date"
+                onClick={(e) => openDatePicker(e.currentTarget)}
                 value={serviceDate}
                 onChange={(e) => setServiceDate(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
@@ -412,11 +414,10 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
               <label htmlFor="svc-field-3" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Kilometer Saat Servis
               </label>
-              <input id="svc-field-3"
-                type="number"
+              <NumberField id="svc-field-3"
                 min="0"
                 value={mileage}
-                onChange={(e) => setMileage(Number(e.target.value))}
+                onValueChange={setMileage}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                 required
               />
@@ -427,11 +428,10 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
             <label htmlFor="svc-field-4" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
               Total Biaya (Rp)
             </label>
-            <input id="svc-field-4"
-              type="number"
+            <NumberField id="svc-field-4"
               min="0"
               value={cost}
-              onChange={(e) => setCost(Number(e.target.value))}
+              onValueChange={setCost}
               placeholder="0"
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
               required
@@ -505,6 +505,7 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
               </label>
               <input id="svc-field-7"
                 type="date"
+                onClick={(e) => openDatePicker(e.currentTarget)}
                 value={serviceDate}
                 onChange={(e) => setServiceDate(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
@@ -516,11 +517,10 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
               <label htmlFor="svc-field-8" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                 Kilometer Saat Servis
               </label>
-              <input id="svc-field-8"
-                type="number"
+              <NumberField id="svc-field-8"
                 min="0"
                 value={mileage}
-                onChange={(e) => setMileage(Number(e.target.value))}
+                onValueChange={setMileage}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                 required
               />
@@ -531,11 +531,10 @@ export const ServicesPage: React.FC<{ initialOpenAdd?: boolean; onResetInitialOp
             <label htmlFor="svc-field-9" className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
               Total Biaya (Rp)
             </label>
-            <input id="svc-field-9"
-              type="number"
+            <NumberField id="svc-field-9"
               min="0"
               value={cost}
-              onChange={(e) => setCost(Number(e.target.value))}
+              onValueChange={setCost}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
               required
             />
