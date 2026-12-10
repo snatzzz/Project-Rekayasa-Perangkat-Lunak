@@ -9,6 +9,32 @@ generator client {
   previewFeatures = ["driverAdapters"]
 }
 
+model User {
+  id           Int          @id @default(autoincrement())
+  name         String       @db.VarChar(50)
+  // Lower-cased name: keeps names unique regardless of letter case (TiDB compares case-sensitively)
+  nameKey      String       @unique @db.VarChar(50)
+  email        String       @unique
+  passwordHash String
+  createdAt    DateTime     @default(now())
+  sessions     Session[]
+  motorcycles  Motorcycle[]
+
+  @@map("users")
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  tokenHash String   @unique @db.VarChar(64)
+  userId    Int
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
 model Motorcycle {
   id                    Int                   @id @default(autoincrement())
   brand                 String
@@ -16,10 +42,14 @@ model Motorcycle {
   year                  Int
   currentMileage        Int
   createdAt             DateTime              @default(now())
+  // Empty only for motorcycles created before accounts existed; the first registered user claims them
+  userId                Int?
+  user                  User?                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   mileageRecords        MileageRecord[]
   serviceHistories      ServiceHistory[]
   maintenanceSchedules  MaintenanceSchedule[]
 
+  @@index([userId])
   @@map("motorcycles")
 }
 
