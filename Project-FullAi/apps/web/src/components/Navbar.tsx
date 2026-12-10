@@ -1,13 +1,16 @@
 import React from 'react'
 import { Menu, RefreshCw, Plus, Bike } from 'lucide-react'
 import { useMotorcycle } from '../context/MotorcycleContext.js'
+import { useAuth } from '../context/AuthContext.js'
 
 interface NavbarProps {
   onOpenMobileMenu: () => void
   onOpenAddMotorcycle: () => void
+  onOpenProfile: () => void
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileMenu, onOpenAddMotorcycle }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileMenu, onOpenAddMotorcycle, onOpenProfile }) => {
+  const { user } = useAuth()
   const { motorcycles, activeMotorcycle, setActiveMotorcycle, refreshMotorcycles, loading, error } = useMotorcycle()
 
   return (
@@ -37,7 +40,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileMenu, onOpenAddMotor
                   const selected = motorcycles.find((m) => m.id === id) || null
                   setActiveMotorcycle(selected)
                 }}
-                className="min-w-0 max-w-[55vw] sm:max-w-[28rem] truncate bg-slate-900 border border-slate-700/80 text-white font-semibold text-sm rounded-xl px-3.5 py-1.5 pr-8 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 appearance-none cursor-pointer hover:bg-slate-850 transition-colors"
+                className="w-full min-w-0 max-w-[55vw] sm:max-w-[28rem] truncate bg-slate-900 border border-slate-700/80 text-white font-semibold text-sm rounded-xl px-3.5 py-1.5 pr-8 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 appearance-none cursor-pointer hover:bg-slate-850 transition-colors"
               >
                 {motorcycles.map((m) => (
                   <option key={m.id} value={m.id} className="bg-slate-900 text-white py-1">
@@ -76,6 +79,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileMenu, onOpenAddMotor
         >
           <Plus className="w-4 h-4 stroke-[3]" />
           <span className="hidden sm:inline">Motor Baru</span>
+        </button>
+
+        <button
+          onClick={onOpenProfile}
+          aria-label={`Akun ${user?.name ?? ''}`}
+          title="Profil akun"
+          className="flex items-center gap-2 p-1 md:pr-3 rounded-full border border-slate-700/80 bg-slate-900 hover:border-emerald-500/60 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+        >
+          <span className="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">
+            {user?.name.charAt(0).toUpperCase()}
+          </span>
+          <span className="hidden md:inline max-w-32 truncate text-xs font-semibold text-slate-200">{user?.name}</span>
         </button>
       </div>
     </header>
