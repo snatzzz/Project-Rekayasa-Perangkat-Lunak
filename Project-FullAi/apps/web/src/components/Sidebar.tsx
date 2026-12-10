@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import { useMotorcycle } from '../context/MotorcycleContext.js'
 
-export type PageId = 'dashboard' | 'motorcycles' | 'mileage' | 'services' | 'maintenance' | 'recommendation'
+export type PageId = 'dashboard' | 'motorcycles' | 'mileage' | 'services' | 'maintenance' | 'recommendation' | 'profile'
 
 interface SidebarProps {
   currentPage: PageId

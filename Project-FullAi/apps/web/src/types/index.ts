@@ -100,3 +100,9 @@ export interface ApiResponse<T = unknown> {
   data?: T
   error?: unknown
 }
+
+export interface User {
+  id: number
+  name: string
+  email: string
+}

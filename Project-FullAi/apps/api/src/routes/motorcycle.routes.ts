@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { ownMotorcycle } from '../middleware/ownership.js'
 import {
   getAllMotorcycles,
   getMotorcycleById,
@@ -14,6 +15,9 @@ import { getMotorcycleRecommendation } from '../controllers/recommendation.contr
 import { getDashboardData } from '../controllers/dashboard.controller.js'
 
 const router = Router()
+
+// Every :id below must belong to the logged-in user
+router.param('id', ownMotorcycle)
 
 // Motorcycles CRUD
 router.get('/', getAllMotorcycles)

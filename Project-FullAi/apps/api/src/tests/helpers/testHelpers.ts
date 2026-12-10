@@ -7,7 +7,7 @@ import prisma from '../../utils/prisma.js'
 // `mock.method(prisma.motorcycle, 'findUnique')` throws. Assigning a mock.fn
 // through the proxy's `set` trap works, and is reverted by restorePrisma().
 type AnyFn = (...args: any[]) => any
-type Model = 'motorcycle' | 'mileageRecord' | 'serviceHistory' | 'maintenanceSchedule'
+type Model = 'motorcycle' | 'mileageRecord' | 'serviceHistory' | 'maintenanceSchedule' | 'user' | 'session'
 
 const restorers: Array<() => void> = []
 
@@ -44,7 +44,7 @@ export interface FakeResponse {
 
 type Handler = (req: Request, res: Response, next: NextFunction) => Promise<void>
 
-export async function invoke(handler: Handler, req: { params?: Record<string, string>; body?: unknown } = {}) {
+export async function invoke(handler: Handler, req: { params?: Record<string, string>; body?: unknown; userId?: number; tokenHash?: string } = {}) {
   const res: FakeResponse & Record<string, unknown> = {}
   res.status = (code: number) => {
     res.statusCode = code
@@ -55,7 +55,12 @@ export async function invoke(handler: Handler, req: { params?: Record<string, st
     return res
   }
   const next = mock.fn((_err?: unknown) => {})
-  const fakeReq = { params: req.params ?? {}, body: req.body } as unknown as Request
+  const fakeReq = {
+    params: req.params ?? {},
+    body: req.body,
+    userId: req.userId,
+    tokenHash: req.tokenHash,
+  } as unknown as Request
   await handler(fakeReq, res as unknown as Response, next as unknown as NextFunction)
   return { res: res as FakeResponse, next }
 }

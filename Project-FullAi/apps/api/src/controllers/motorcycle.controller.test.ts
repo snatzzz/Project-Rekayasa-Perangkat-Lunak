@@ -25,12 +25,13 @@ describe('getAllMotorcycles', () => {
     assert.equal(next.mock.callCount(), 0)
   })
 
-  test('orders by newest first with id as tie-breaker and includes relation counts', async () => {
+  test('lists only the logged-in user, newest first with id as tie-breaker, with relation counts', async () => {
     const findMany = stubPrisma('motorcycle', 'findMany', async () => [])
 
-    await invoke(getAllMotorcycles)
+    await invoke(getAllMotorcycles, { userId: 7 })
 
     assert.deepEqual(findMany.mock.calls[0].arguments[0], {
+      where: { userId: 7 },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       include: {
         _count: { select: { mileageRecords: true, serviceHistories: true, maintenanceSchedules: true } },
@@ -107,13 +108,16 @@ describe('createMotorcycle', () => {
     const create = stubPrisma('motorcycle', 'create', async () => created)
 
     const { res } = await invoke(createMotorcycle, {
-      body: { brand: '  Yamaha ', model: ' NMAX ', year: 2022, currentMileage: 1500 },
+      body: { brand: '  Yamaha ', model: ' NMAX ', year: 2022, currentMileage: 1500, userId: 99 },
+      userId: 7,
     })
 
     const { data } = create.mock.calls[0].arguments[0]
     assert.equal(data.brand, 'Yamaha')
     assert.equal(data.model, 'NMAX')
     assert.equal(data.currentMileage, 1500)
+    // Owner comes from the session, never from the request body
+    assert.equal(data.userId, 7)
     assert.equal(data.mileageRecords.create.mileage, 1500)
     assert.ok(data.mileageRecords.create.recordedAt instanceof Date)
     assert.equal(res.statusCode, 201)

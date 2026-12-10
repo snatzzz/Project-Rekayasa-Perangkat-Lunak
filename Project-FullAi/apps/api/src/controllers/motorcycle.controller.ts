@@ -7,6 +7,7 @@ import { createMotorcycleSchema, updateMotorcycleSchema } from '../schemas/motor
 export async function getAllMotorcycles(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const motorcycles = await prisma.motorcycle.findMany({
+      where: { userId: req.userId },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       include: {
         _count: {
@@ -58,6 +59,7 @@ export async function createMotorcycle(req: Request, res: Response, next: NextFu
         model: validated.model,
         year: validated.year,
         currentMileage: validated.currentMileage,
+        userId: req.userId,
         mileageRecords: {
           create: {
             mileage: validated.currentMileage,

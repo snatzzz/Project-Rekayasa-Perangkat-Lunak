@@ -12,6 +12,9 @@ import { MaintenancePage } from './pages/MaintenancePage.js'
 import { RecommendationPage } from './pages/RecommendationPage.js'
 import { api } from './services/api.js'
 import NumberField from './components/NumberField.js'
+import { AuthProvider, useAuth } from './context/AuthContext.js'
+import { AuthPage } from './pages/AuthPage.js'
+import { ProfilePage } from './pages/ProfilePage.js'
 
 const MainContent: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<PageId>('dashboard')
@@ -89,6 +92,7 @@ const MainContent: React.FC = () => {
         <Navbar
           onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
           onOpenAddMotorcycle={() => setIsAddMotorcycleOpen(true)}
+          onOpenProfile={() => setCurrentPage('profile')}
         />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
@@ -108,6 +112,7 @@ const MainContent: React.FC = () => {
             />
           )}
           {currentPage === 'recommendation' && <RecommendationPage />}
+          {currentPage === 'profile' && <ProfilePage />}
         </main>
       </div>
 
@@ -208,11 +213,44 @@ const MainContent: React.FC = () => {
   )
 }
 
-function App() {
+// Motorcycle data is only loaded for a logged-in user, and is dropped when the user changes
+const AuthGate: React.FC = () => {
+  const { user, status, retry } = useAuth()
+
+  if (status !== 'ready') {
+    return (
+      <div className="min-h-screen bg-slate-950 text-slate-300 flex flex-col items-center justify-center gap-4 p-6 text-center text-sm">
+        {status === 'checking' ? (
+          <p role="status">Memeriksa sesi login…</p>
+        ) : (
+          <>
+            <p role="alert">Server belum bisa dihubungi.</p>
+            <button
+              onClick={retry}
+              className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition-colors"
+            >
+              Coba lagi
+            </button>
+          </>
+        )}
+      </div>
+    )
+  }
+
+  if (!user) return <AuthPage />
+
   return (
-    <MotorcycleProvider>
+    <MotorcycleProvider key={user.id}>
       <MainContent />
     </MotorcycleProvider>
+  )
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <AuthGate />
+    </AuthProvider>
   )
 }
 
